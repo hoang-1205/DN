@@ -1,0 +1,52 @@
+{
+  "name": "quietsky-360-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "QuietSky 360 core algorithms, acoustic simulation, budget optimization, verification, noise statistics, and simulated datasets for Long Thanh airport urban area.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/lib/quietsky/index.js",
+  "types": "./dist/lib/quietsky/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/quietsky/index.d.ts",
+      "import": "./dist/lib/quietsky/index.js"
+    },
+    "./acoustics": {
+      "types": "./dist/lib/quietsky/acoustics.d.ts",
+      "import": "./dist/lib/quietsky/acoustics.js"
+    },
+    "./budget": {
+      "types": "./dist/lib/quietsky/budget.d.ts",
+      "import": "./dist/lib/quietsky/budget.js"
+    },
+    "./verification": {
+      "types": "./dist/lib/quietsky/verification.d.ts",
+      "import": "./dist/lib/quietsky/verification.js"
+    },
+    "./noise": {
+      "types": "./dist/lib/quietsky/noise.d.ts",
+      "import": "./dist/lib/quietsky/noise.js"
+    },
+    "./flights": {
+      "types": "./dist/lib/quietsky/flights.d.ts",
+      "import": "./dist/lib/quietsky/flights.js"
+    },
+    "./recommendations": {
+      "types": "./dist/lib/quietsky/recommendations.d.ts",
+      "import": "./dist/lib/quietsky/recommendations.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "benchmark": "vite-node scripts/benchmark.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  }
+}
