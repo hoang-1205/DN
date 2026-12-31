@@ -1,0 +1,86 @@
+// Đổi màu, cỡ chữ, khoảng cách ở đây là cả web đổi theo
+$mau-nen: #ffffff;
+$mau-mat: #ffffff;
+$mau-chu: #26302b;
+$mau-chu-phu: #53605a;
+$mau-vien: #d6ddd7;
+$mau-chinh: #2c6e49;
+$mau-chinh-dam: #1d5336;
+$mau-chinh-nhat: #eef4ec;
+$mau-nhan: #ffc83a;
+$mau-nhan-dam: #f2b10f;
+$mau-nhan-nhat: #fff3cd;
+$mau-canh-bao: #6b4300;
+$mau-canh-bao-nhat: #fff3cd;
+$mau-loi: #b3261e;
+
+$on-thap: #2f9e5b;
+$on-trung-binh: #e0a800;
+$on-cao: #e56a12;
+$on-rat-cao: #cb2c22;
+
+
+$chu: "Nunito", system-ui, sans-serif;
+$chu-tieu-de: $chu;
+$co-nho: 0.9375rem;
+$co-thuong: 1rem;
+$co-vua: 1.3125rem;
+$co-lon: 2rem;
+$co-rat-lon: 3rem;
+$co-goc: 112.5%;
+$co-goc-to: 135%;
+
+$k1: 0.25rem;
+$k2: 0.5rem;
+$k3: 0.75rem;
+$k4: 1rem;
+$k5: 1.5rem;
+$k6: 2.5rem;
+$k7: 4rem;
+
+$bo-nho: 0.5rem;
+$bo-vua: 0.75rem;
+$bo-tron: 99rem;
+$vien: 1px;
+$vien-day: 3px;
+$cham-toi-thieu: 3rem;
+$rong-trang: 68rem;
+$rong-form: 28rem;
+$rong-doc: 40rem;
+$cao-ban-do: 21rem;
+$cao-ban-do-lon: 30rem;
+$cao-bang: 24rem;
+
+// Hiệu ứng: đổi $tg-cho thì đổi luôn CHO trong HieuUng.tsx
+$tg-cho: 0.65s;
+$lop-cho: 900;
+
+$bp-tablet: 768px;
+$bp-desktop: 1024px;
+$cao-canh: 15rem;
+$cao-bia: 27rem;
+$cao-anh-nho: 11rem;
+$cao-thanh-duoi: 4.5rem;
+
+// Cỡ chữ trong hình vẽ SVG
+$hinh-chu: 14px;
+$hinh-so: 16px;
+$hinh-nhan: 16px;
+$hinh-nhan-so: 19px;
+
+// Màu vật liệu trong hình căn nhà
+$vl-gach: #c57f5b;
+$vl-gach-mong: #d9a183;
+$vl-mach: #ead9cc;
+$vl-ton: #93a3a8;
+$vl-ton-toi: #74868c;
+$vl-be-tong: #b4b7b3;
+$vl-be-tong-toi: #a1a5a0;
+$vl-ngoi: #b1492f;
+$vl-ngoi-toi: #8d3622;
+$vl-kinh: #cfe2e6;
+$vl-kinh-day: #9cc4cd;
+$vl-kinh-hop: #679fae;
+$vl-go: #6d4a32;
+$vl-khung: #f4f2ec;
+$vl-dat: #a8653f;

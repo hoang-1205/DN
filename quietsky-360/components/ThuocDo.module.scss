@@ -1,0 +1,19 @@
+@use "../styles" as *;
+
+.thuoc {
+  display: block;
+  width: 100%;
+  overflow: visible;
+
+  &__doan {
+    opacity: 0.35;
+
+    &--thap { fill: $on-thap; }
+    &--trung-binh { fill: $on-trung-binh; }
+    &--cao { fill: $on-cao; }
+    &--rat-cao { fill: $on-rat-cao; }
+    &--nay { opacity: 1; }
+  }
+
+  &__kim { fill: $mau-chu; transition: transform 0.6s ease-out; }
+}

@@ -1,0 +1,150 @@
+@use "../styles" as *;
+
+.trang-chu {
+  &__bia {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: $cao-bia;
+  }
+
+  &__bia-chu {
+    position: relative;
+    width: 100%;
+    padding-top: $k6;
+    background: linear-gradient(transparent, rgba($mau-chu, 0.88) 55%);
+    color: $mau-mat;
+
+    > * { @include giua-trang; @include bay-vao; }
+    p { padding-bottom: $k5; margin-bottom: 0; }
+  }
+
+  &__tieu-de {
+    @include tieu-de-trang;
+    @include giua-trang;
+  }
+
+  &__chinh {
+    @include giua-trang;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $k5;
+    padding-top: $k5;
+
+    @include desktop { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  }
+
+  &__khu {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: $k4;
+
+    p { margin: 0; }
+  }
+
+  &__tim {
+    position: relative;
+    display: grid;
+    gap: $k2;
+    font-size: $co-vua;
+    font-weight: 800;
+
+    input,
+    select { @include o-nhap; font-size: $co-thuong; font-weight: 400; }
+    select { font-weight: 700; }
+  }
+
+  &__ket-qua {
+    position: absolute;
+    top: 100%;
+    z-index: 5;
+    width: 100%;
+    margin: $k1 0 0;
+    padding: $k2;
+    border: 2px solid $mau-chinh;
+    border-radius: $bo-nho;
+    background: $mau-mat;
+    font-size: $co-thuong;
+    font-weight: 400;
+    list-style: none;
+
+    button {
+      width: 100%;
+      min-height: $cham-toi-thieu;
+      padding: $k2 $k3;
+      border: 0;
+      background: none;
+      color: $mau-chu;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+
+      &:hover { background: $mau-nhan-nhat; }
+    }
+  }
+
+  &__ket-luan {
+    display: grid;
+    gap: $k3;
+    padding: $k4 0;
+    border-block: $vien solid $mau-vien;
+
+    h2 { margin: 0; }
+  }
+
+  &__cau {
+    font-size: $co-rat-lon;
+    font-weight: 800;
+    line-height: 1.1;
+
+    small { font-size: $co-thuong; font-weight: 700; }
+  }
+
+  &__ban-do { min-width: 0; }
+
+  &__cho {
+    display: grid;
+    place-items: center;
+    height: $cao-ban-do;
+    border-radius: $bo-vua;
+    background: $mau-chinh-nhat;
+
+    @include tablet { height: $cao-ban-do-lon; }
+  }
+
+  &__chu-giai {
+    @include giua-trang;
+    font-size: $co-nho;
+
+    p { color: $mau-chu-phu; }
+  }
+
+  &__viec { @include giua-trang; padding-top: $k5; }
+  &__tieu-de-hai { font-size: $co-lon; font-weight: 800; }
+
+  &__ds {
+    display: grid;
+    gap: $k4;
+
+    @include tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  &__muc {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: $k4;
+    align-items: center;
+    padding-right: $k3;
+    border: $vien solid $mau-vien;
+    border-radius: $bo-vua;
+    overflow: hidden;
+    color: $mau-chu;
+    text-decoration: none;
+
+    strong { display: block; color: $mau-chinh-dam; font-size: $co-vua; font-weight: 800; line-height: 1.25; }
+    &:hover { border-color: $mau-chinh; background: $mau-chinh-nhat; }
+  }
+
+  &__muc-anh { position: relative; align-self: stretch; min-height: $k7 * 2; }
+}
