@@ -1,0 +1,43 @@
+name: QuietSky quality
+on: [push, pull_request]
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: LamVc
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.mjs
+  next-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:adapter
+      - run: npm run typecheck
+      - run: npm run build
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 03230b8a6cc3ab73ac6f08bd42b0f1e7b65d1788
+          path: .integration-core
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run test:integration
+        env:
+          QUIETSKY_CORE_DIR: ${{ github.workspace }}/.integration-core/sangtaodongnai

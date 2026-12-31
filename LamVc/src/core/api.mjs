@@ -1,5 +1,5 @@
 import {areas,stations} from './data.mjs';
-import {ApiError,validateVoice,validateHome,text,requireArea} from './validation.mjs';
+import {ApiError,validateVoice,validateHome,text,requireArea,object} from './validation.mjs';
 import {authenticate,database,config} from './supabase.mjs';
 import {getWeather} from './weather.mjs';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
@@ -33,7 +33,7 @@ export async function handleApi(request,deps={}){
     }
     if(path==='/api/homes'&&method==='GET')return json({data:await db(`homes?user_id=eq.${encodeURIComponent(user.id)}&select=*&order=created_at.desc&limit=30`,{token})});
     if(path==='/api/homes'&&method==='POST'){
-      const v=await body(request);requireArea(v.areaId);const home=validateHome(v.home);
+      const v=object(await body(request));requireArea(v.areaId);const home=validateHome(v.home);
       return json({data:await db('homes',{token,method:'POST',body:{user_id:user.id,name:text(v.name,1,80,'Tên hồ sơ'),area_id:v.areaId,home,source:home.source,schema_version:1}})},201);
     }
     if(path==='/api/homes'&&method==='DELETE'){

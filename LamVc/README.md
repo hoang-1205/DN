@@ -13,10 +13,10 @@ Mở http://127.0.0.1:3000. Bản xem thử có 7 đường dẫn, sơ đồ min
 
 ## Chạy bản Next.js / Supabase
 
-Yêu cầu Node.js 22+, npm và mạng tới npm, Supabase. Bản hiện tại chưa được cài dependency hoặc build Next.js trong môi trường bàn giao do lỗi DNS. Không coi kết quả kiểm thử preview là kết quả build Next.js.
+Yêu cầu Node.js 22+, npm và mạng tới npm, Supabase. Đã cài dependency, tạo lockfile và kiểm tra build Next.js trong đợt rà soát 31/12/2026. Xem `docs/KIEM_TRA_TICH_HOP.md` và `docs/TICH_HOP.md` để chạy kiểm thử adapter với source Trúc.
 
 ```powershell
-npm install
+npm ci
 Copy-Item .env.example .env.local
 # Điền URL và publishable key thật trong .env.local, không đưa secret/service_role key vào web.
 npm run typecheck
@@ -25,7 +25,7 @@ npm run build
 npm run dev
 ```
 
-Trước khi dùng Auth, chạy migration SQL trên một Supabase project mới, cấu hình URL email và chạy bộ RLS test theo `docs/TRIEN_KHAI.md`. Sau `npm install`, giữ `package-lock.json` trong repo; CI chỉ dùng `npm ci` sau khi đã có lockfile được kiểm tra. Không có lockfile giả trong bản bàn giao.
+Trước khi dùng Auth, chạy migration SQL trên một Supabase project mới, cấu hình URL email và chạy bộ RLS test theo `docs/TRIEN_KHAI.md`. Dùng `npm ci` theo lockfile. Workflow ở `.github/workflows/quality.yml` tại gốc repo, các lệnh chạy trong `LamVc`; cấu hình Vercel Root Directory là `LamVc`.
 
 ## Nội dung bàn giao
 
@@ -55,4 +55,4 @@ Kiểm thử trình duyệt tùy chọn: cài Playwright khi có mạng, chạy 
 
 Số liệu âm thanh là mô phỏng, tọa độ là đại diện minh họa. Không triển khai API thiết bị. Thời tiết có nguồn Open-Meteo, có thời điểm; nếu lỗi thì hiện chưa có dữ liệu, không bịa thời tiết. Phản ánh chủ quan không được gộp thành số đo âm học. Trạm đính kèm được chọn theo khu, không gọi là “gần nhà nhất” khi không có vị trí nhà. Snapshot lấy từ database, không tin số dB do client gửi.
 
-Các bảng kết quả QuietBudget/QuietVerify chưa được lưu; chỉ lưu hồ sơ nhà. Chờ code Như/Trúc trước khi ghép thuật toán và giao diện chính thức. Không tự tạo công thức thay phần bàn giao của Trúc.
+Các bảng kết quả QuietBudget/QuietVerify chưa được lưu; chỉ lưu hồ sơ nhà. Adapter Hoàng đã được kiểm tra với source Trúc, chưa ghép giao diện chính thức vì nhánh Như chưa có mã. Không tự tạo công thức thay phần bàn giao của Trúc.
