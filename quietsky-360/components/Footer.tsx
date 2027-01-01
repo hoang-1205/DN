@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer className={s.footer}>
       <div className={s.footer__trong}>
-        <p>QuietSky 360. Dự án dự thi Sáng kiến sinh viên vì Đồng Nai, thực hiện bởi Như, Trúc và Hoàng.</p>
+        <p>QuietSky 360. Dự án dự thi Sáng kiến sinh viên vì Đồng Nai, thực hiện bởi nhóm Sigma.</p>
         <p>Web không dùng để kết luận mức ồn thật hay việc tuân thủ quy chuẩn. Thời tiết lấy từ Open-Meteo.</p>
         <details>
           <summary>Nguồn ảnh</summary>
