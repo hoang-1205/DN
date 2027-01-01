@@ -93,7 +93,7 @@
 
   &__dong {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 5fr) minmax(5.5rem, 2fr);
     gap: $k3;
   }
 
