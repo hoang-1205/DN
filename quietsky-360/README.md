@@ -9,7 +9,7 @@ Cần Node.js 22 trở lên.
     npm install
     npm run dev
 
-Mở http://localhost:3000. Đăng nhập demo: `demo@example.com`, mật khẩu gõ 8 ký tự bất kỳ.
+Mở http://localhost:3000. Bản `develop` đã bỏ đăng nhập giả. Cấu hình Supabase theo [hướng dẫn gốc](../README.md) để đăng ký/đăng nhập và lưu dữ liệu. Không có tài khoản demo tự tạo hoặc mật khẩu bỏ qua xác thực.
 
 ## Sửa trang nào thì vào đâu
 
@@ -25,19 +25,20 @@ Mở http://localhost:3000. Đăng nhập demo: `demo@example.com`, mật khẩu
 | Mục máy đo QuietBox (IoT) | `components/QuietBox.tsx`, `data/thiet-bi.ts` |
 | Màu, cỡ chữ | `styles/_variables.scss` |
 
-## Phần đang để tạm
+## Điểm nối trên develop
 
-Giữ nguyên tên hàm thì giao diện không phải sửa.
+Giao diện gọi source dùng chung qua alias TypeScript; không chép lại thuật toán.
 
-- Trúc: `lib/cach-am.ts` (3 hàm tính), `data/vat-lieu.ts` (R và giá, đang là số giả định, cần thay bằng số có nguồn), `data/tram.ts`, `lib/lich-bay.ts`, `lib/thong-ke.ts`.
-- Hoàng: `lib/auth.ts` (đổi sang Supabase Auth), `lib/nha.ts` (lưu hồ sơ nhà), `lib/phan-anh.ts` (đổi sang bảng Supabase, bật RLS, giới hạn 5 lần/ngày phải kiểm tra ở server).
+- Trúc: `@quietsky/*` trỏ sang `../sangtaodongnai/src/lib/quietsky`. Các hàm tính, lịch bay, trạm và thống kê đã dùng lõi thật. R và giá trong `data/vat-lieu.ts` vẫn là giả định minh họa của danh mục giao diện.
+- Hoàng: `@backend/*` trỏ sang `../LamVc/src`. API dùng `handleApi`, giải pháp dùng adapter, Auth dùng SDK Supabase; dữ liệu riêng tư không dùng kho giả trong trình duyệt.
+- Bộ dữ liệu chung cố định ngày 31/12/2026, 4 trạm ST-LT. Migration 002 đồng bộ các trạm với snapshot DB; đọc hướng dẫn gốc trước khi cấu hình dịch vụ.
 
 ## Lưu ý
 
 - Không đưa mật khẩu, khóa bí mật Supabase lên GitHub. Khóa để trong `.env.local` và phần cài đặt của Vercel.
 - Ảnh chụp lấy từ Wikimedia Commons, phải giữ mục "Nguồn ảnh" ở chân trang. Thay ảnh thì sửa `data/anh.ts`.
 - Hiệu ứng khi lướt và vòng tròn chờ: `components/HieuUng.tsx`. Muốn khung nào có hiệu ứng thì thêm `data-hien`.
-- Cài lên điện thoại, máy tính: `app/manifest.ts`, `public/sw.js`, `components/CaiDat.tsx`. Chỉ chạy ở bản build (`npm run build` rồi `npm start`) hoặc trên Vercel. Sửa `sw.js` thì đổi số ở `quietsky-v1`.
+- Cài lên điện thoại, máy tính: `app/manifest.ts`, `public/sw.js`, `components/CaiDat.tsx`. Chỉ chạy ở bản build (`npm run build` rồi `npm start`). Cache v2 loại API, đăng nhập/đăng ký, phản ánh và giải pháp khỏi lưu offline.
 - Bản đồ dùng OpenStreetMap, phải giữ dòng ghi nguồn ở góc bản đồ. Ảnh `public/ban-do-long-thanh.jpg` là nền dự phòng khi mất mạng.
-- Khu dân cư đặt theo tên trên bản đồ, 2 trường học là mẫu, chưa có trạm đo thật.
+- Bốn trạm và tọa độ theo kịch bản Trúc, chưa có trạm đo thật.
 - Có dùng AI (Claude) để dựng khung giao diện, dữ liệu mẫu và bản tạm của các hàm tính. Ghi lại phần nhóm tự sửa để khai trong hồ sơ.

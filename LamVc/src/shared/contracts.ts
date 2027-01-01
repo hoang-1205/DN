@@ -1,6 +1,6 @@
 /** Contract v1. Units and provenance are required; no hardware ingestion in this round. */
 export type Source = 'simulation' | 'manual' | 'measurement';
-export type AreaId = 'binh-son' | 'long-phuoc' | 'loc-an';
+export type AreaId = 'binh-son' | 'long-phuoc' | 'loc-an' | 'long-an' | 'cam-duong';
 export interface ComponentInput { id:string; kind:'wall'|'roof'|'window'|'door'|'gap'; material:string; areaM2:number; reductionDb:number; label?:string; materialId?:string; colorHex?:string }
 export interface HomeInput { kind:'home'|'school'; outdoorDb:number; source:'simulation'|'manual'; components:ComponentInput[]; hasMetalRoof?:boolean; roomPurpose?:'bedroom'|'living_room'|'classroom'|'general' }
 export interface TwinResult { reductionDb:number; estimatedIndoorDb:number; contributions:{componentId:string; energy:number; share:number}[]; source:'simulation' }

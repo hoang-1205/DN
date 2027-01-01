@@ -29,15 +29,16 @@ export default function QuietVerify({ ngoai, trong, duTinh }: Props) {
     ngoaiTruoc: String(ngoai),
     trongTruoc: trong.toFixed(1),
     ngoaiSau: String(ngoai),
-    trongSau: (trong - duTinh * 0.8).toFixed(1),
+    trongSau: Math.max(0,trong - duTinh * 0.8).toFixed(1),
   });
-  const du = Object.values(nhap).every((v) => v !== "" && Number.isFinite(Number(v)));
+  const [daSua,setDaSua]=useState(false);
+  const du = Object.values(nhap).every((v) => v !== "" && Number.isFinite(Number(v)) && Number(v)>=0 && Number(v)<=140);
   const kq = du
     ? compareVerification(
         { ngoai: Number(nhap.ngoaiTruoc), trong: Number(nhap.trongTruoc) },
         { ngoai: Number(nhap.ngoaiSau), trong: Number(nhap.trongSau) },
         duTinh,
-        "mo-phong",
+        daSua?"nhap-tay":"mo-phong",
       )
     : null;
 
@@ -45,6 +46,7 @@ export default function QuietVerify({ ngoai, trong, duTinh }: Props) {
     <section className={s.trang__khung}>
       <h2>Sửa xong có đỡ ồn thật không?</h2>
       <p>Đo tiếng ồn trong và ngoài nhà, trước và sau khi sửa, rồi so với nhau. Bên dưới là ví dụ mẫu, <strong>chưa phải kết quả đo thật</strong>.</p>
+      <p>{daSua?'Số nhập tay, chưa xác minh phép đo.':'Kịch bản minh họa độc lập: giả sử đạt 80% dự tính, không phải kết quả thực tế.'}</p>
       <div className={s["trang__hai-cot"]}>
         <div>
           {kq && (
@@ -70,7 +72,7 @@ export default function QuietVerify({ ngoai, trong, duTinh }: Props) {
               <label key={o.khoa} className={f.form__o}>
                 {o.ten}
                 <input className={f.form__nhap} type="number" inputMode="decimal" value={nhap[o.khoa]}
-                  onChange={(e) => setNhap({ ...nhap, [o.khoa]: e.target.value })} />
+                  min={0} max={140} onChange={(e) => {setDaSua(true);setNhap({ ...nhap, [o.khoa]: e.target.value });}} />
               </label>
             ))}
           </div>

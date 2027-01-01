@@ -20,6 +20,7 @@ export interface SoDo {
   laeq: number;
   lmax: number;
   soLanVuot: number;
+  durationSeconds?:number;
 }
 
 export interface ThongKe {
@@ -146,4 +147,9 @@ export interface PhanAnh {
   coMuaGio: boolean | null;
 }
 
-export type KetQuaGui = { ok: true } | { ok: false; loi: string };
+export type KetQuaGui = { ok: true; thongBao?:string; choXacNhan?:boolean } | { ok: false; loi: string };
+
+export interface ApiResult<T> { data:T; error?:{code:string;message:string} }
+export interface ReflectionRow { id:string; area_id:string; occurred_at:string; created_at:string; annoyance:number; content:string; status:string; station_snapshot:{laeq_dba?:number;laeqDba?:number}|null }
+export interface SummaryRow {area_id:string;total:number}
+export interface WeatherRow {temperatureC:number;precipitationMm:number;windKmh:number;windDirectionDeg:number;observedAt:string}

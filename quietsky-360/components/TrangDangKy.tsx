@@ -21,12 +21,16 @@ export default function TrangDangKy() {
   const [khuVuc, setKhuVuc] = useState(DS_TRAM[0].id);
   const [loai, setLoai] = useState<LoaiTaiKhoan>("nguoi-dan");
   const [loi, setLoi] = useState("");
+  const [busy,setBusy]=useState(false);
+  const [thongBao,setThongBao]=useState('');
 
   const gui = async (e: React.FormEvent) => {
     e.preventDefault();
+    setBusy(true);setLoi('');setThongBao('');
     const kq = await dangKy({ hoTen: hoTen.trim(), email: email.trim().toLowerCase(), khuVuc, loai }, matKhau);
+    setBusy(false);
     if (kq.ok) setKhu(khuVuc);
-    if (kq.ok) router.push("/phan-anh");
+    if (kq.ok) {setThongBao(kq.thongBao??'Đăng ký thành công.');if(!kq.choXacNhan)router.push("/phan-anh");}
     else setLoi(kq.loi);
   };
 
@@ -35,7 +39,7 @@ export default function TrangDangKy() {
       <DauTrang anh="phuoc-binh" ten="Tạo tài khoản" moTa="Chỉ cần tên, email và khu bạn ở. Không hỏi căn cước, số điện thoại hay địa chỉ nhà." />
       <div className={s.trang} data-hien>
     <div className={s.trang__form}>
-      <p className={s["trang__canh-bao"]}>Bản thử, chưa lưu tài khoản thật. Đừng nhập mật khẩu bạn đang dùng.</p>
+      <p className={s["trang__canh-bao"]}>Xác nhận email sau khi đăng ký. Tài khoản chỉ dùng để lưu hồ sơ và gửi phản ánh.</p>
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>
           Họ tên
@@ -47,8 +51,8 @@ export default function TrangDangKy() {
         </label>
         <label className={f.form__o}>
           Mật khẩu
-          <input className={f.form__nhap} type="password" autoComplete="new-password" minLength={8} required value={matKhau} onChange={(e) => setMatKhau(e.target.value)} />
-          <span className={f["form__goi-y"]}>Ít nhất 8 ký tự.</span>
+          <input className={f.form__nhap} type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={matKhau} onChange={(e) => setMatKhau(e.target.value)} />
+          <span className={f["form__goi-y"]}>Ít nhất 12 ký tự.</span>
         </label>
         <ChonTram giaTri={khuVuc} doi={setKhuVuc} nhan="Khu vực gần bạn" />
         <fieldset className={f.form__nhom}>
@@ -61,7 +65,8 @@ export default function TrangDangKy() {
           </label>
         </fieldset>
         {loi && <p className={f.form__loi} role="alert">{loi}</p>}
-        <button type="submit" className={f.form__nut}>Đăng ký</button>
+        {thongBao&&<p role="status">{thongBao}</p>}
+        <button type="submit" disabled={busy} className={f.form__nut}>{busy?'Đang đăng ký…':'Đăng ký'}</button>
         <p>Đã có tài khoản? <Link href="/dang-nhap">Đăng nhập</Link></p>
       </form>
     </div>

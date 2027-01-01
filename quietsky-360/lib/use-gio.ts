@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import type { TaiThoiTiet, ThoiTiet } from "@/types";
+import type { TaiThoiTiet } from "@/types";
 import { layThoiTiet } from "./thoi-tiet";
+import {useKhuVuc} from './khu-vuc';
 
 const nghePhut = (f: () => void) => {
   const id = window.setInterval(f, 20000);
@@ -13,21 +14,17 @@ export function useBayGio(): Date | null {
   return phut === null ? null : new Date(phut * 60000);
 }
 
-let dangGoi: Promise<ThoiTiet> | null = null;
-
 export function useThoiTiet(): TaiThoiTiet {
-  const [tt, setTt] = useState<TaiThoiTiet>({ trangThai: "dang-tai" });
+  const [stationId]=useKhuVuc();
+  const [result, setResult] = useState<{stationId:string;value:TaiThoiTiet}>({stationId:'',value:{trangThai:'dang-tai'}});
   useEffect(() => {
     let con = true;
-    dangGoi ??= layThoiTiet().finally(() => {
-      dangGoi = null;
-    });
-    dangGoi
-      .then((duLieu) => con && setTt({ trangThai: "xong", duLieu }))
-      .catch(() => con && setTt({ trangThai: "loi" }));
+    layThoiTiet(stationId)
+      .then((duLieu) => con && setResult({stationId,value:{ trangThai: "xong", duLieu }}))
+      .catch(() => con && setResult({stationId,value:{ trangThai: "loi" }}));
     return () => {
       con = false;
     };
-  }, []);
-  return tt;
+  }, [stationId]);
+  return result.stationId===stationId?result.value:{trangThai:'dang-tai'};
 }

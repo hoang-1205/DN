@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "@quietsky/*": ["../sangtaodongnai/src/lib/quietsky/*"],
+      "@backend/*": ["../LamVc/src/*"]
     }
   },
   "include": [

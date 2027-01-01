@@ -17,7 +17,7 @@ export async function handleApi(request,deps={}){
     const url=new URL(request.url),path=url.pathname.replace(/\/$/,''),method=request.method;
     if(path==='/api/health'&&method==='GET'){let configured=true;try{config(env);}catch{configured=false;}return json({status:'ok',supabaseConfigured:configured,databaseChecked:false,source:'simulation',schemaVersion:1});}
     if(path==='/api/areas'&&method==='GET')return json({data:areas,source:'project-demo'});
-    if(path==='/api/stations'&&method==='GET')return json({data:stations(),source:'simulation'});
+    if(path==='/api/stations'&&method==='GET')return json({data:(deps.stations||stations)(),source:'simulation'});
     if(path==='/api/weather'&&method==='GET')return json({data:await getWeather(url.searchParams.get('areaId'),{fetcher})});
     if(path==='/api/reflections/summary'&&method==='GET')return json({data:await db('reflection_summary?select=area_id,total,updated_at&order=area_id'),source:'subjective-reports',note:'Chỉ tổng hợp phản ánh đã duyệt; ẩn khu dưới 3 người gửi khác nhau.'});
     const allowed={'/api/me':['GET'],'/api/reflections':['GET','POST'],'/api/homes':['GET','POST','DELETE']};

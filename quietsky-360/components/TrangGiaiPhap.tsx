@@ -9,7 +9,7 @@ import { optimizeBudget, simulateHome, tinhGia } from "@/lib/cach-am";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import { luuNha, useNhaDaLuu } from "@/lib/nha";
 import { dinhDangSo, mucOnNhatNgay } from "@/lib/thong-ke";
-import type { BoPhan, HoSoNha, LoaiCongTrinh, ToHop } from "@/types";
+import type { BoPhan, HoSoNha, LoaiCongTrinh, ToHop, Nguon } from "@/types";
 import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
 import NgoiNha from "./NgoiNha";
@@ -46,13 +46,15 @@ const MEO: Record<LoaiCongTrinh, string[]> = {
 
 export default function TrangGiaiPhap() {
   const nguoiDung = useNguoiDung();
-  const daLuu = useNhaDaLuu(nguoiDung?.email);
+  const {home:daLuu,error:loiTaiNha} = useNhaDaLuu(nguoiDung?.email);
   const [khu, setKhu] = useKhuVuc();
   const dau = useRef<HTMLDivElement>(null);
   const [buoc, setBuoc] = useState(0);
   const [loai, setLoai] = useState<LoaiCongTrinh>("nha-o");
   const [phan, setPhan] = useState(PHAN_MAC_DINH["nha-o"]);
   const [tuNhap, setTuNhap] = useState<string | null>(null);
+  const [nguonNhap,setNguonNhap]=useState<Nguon>('nhap-tay');
+  const [dangLuu,setDangLuu]=useState(false);
   const [tienChu, setTienChu] = useState("500000");
   const [thongBao, setThongBao] = useState("");
 
@@ -64,9 +66,9 @@ export default function TrangGiaiPhap() {
       : phan.some((p) => p.boPhan !== "khe" && !(p.dienTich > 0 && p.dienTich <= 1000))
         ? "Diện tích cần lớn hơn 0 và không quá 1.000 m²."
         : null;
-  const loiTien = tienChu === "" ? "Bạn nhập số tiền giúp nhé, chưa có tiền thì gõ 0." : null;
+  const loiTien = tienChu === "" || !Number.isFinite(nganSach) || nganSach<0 ? "Ngân sách phải là số từ 0 đồng trở lên." : null;
 
-  const nha: HoSoNha = { loai, mucOnNgoai: ngoai, phan, nguon: tuNhap === null ? "mo-phong" : "nhap-tay" };
+  const nha: HoSoNha = { loai, mucOnNgoai: ngoai, phan, nguon: tuNhap === null ? "mo-phong" : nguonNhap };
   const truoc = loiNha ? null : simulateHome(nha);
   const kq = loiNha || loiTien ? null : optimizeBudget(nha, nganSach);
   const maiTon = phan.some((p) => p.vatLieuId === "ton");
@@ -88,12 +90,15 @@ export default function TrangGiaiPhap() {
     setLoai(cu.loai);
     setPhan(cu.phan);
     setTuNhap(String(cu.mucOnNgoai));
+    setNguonNhap(cu.nguon);
     setThongBao("Đã mở hồ sơ nhà bạn lưu.");
   };
   const luu = async () => {
-    if (!nguoiDung) return;
-    await luuNha(nguoiDung.email, nha);
-    setThongBao("Đã lưu hồ sơ nhà.");
+    if (!nguoiDung||dangLuu) return;
+    setDangLuu(true);
+    try {await luuNha(nguoiDung.email, nha, khu);setThongBao("Đã lưu hồ sơ nhà.");}
+    catch(error){setThongBao(error instanceof Error?error.message:'Không lưu được hồ sơ.');}
+    finally{setDangLuu(false);}
   };
 
   const veToHop = (t: ToHop) => (
@@ -107,6 +112,7 @@ export default function TrangGiaiPhap() {
   const buocNha = (
     <div className={f.form}>
       <h2>Kể về một phòng trong nhà bạn</h2>
+      {loiTaiNha&&<p role="alert" className={f.form__loi}>{loiTaiNha}</p>}
       {daLuu && <button type="button" className={f["form__nut-phu"]} onClick={() => moNhaCu(daLuu)}>Mở nhà đã lưu</button>}
       <fieldset className={f.form__nhom}>
         <legend>Đây là</legend>
@@ -138,7 +144,7 @@ export default function TrangGiaiPhap() {
         Bên ngoài ồn cỡ nào?
         <select className={f.form__nhap} value={tuNhap === null ? khu : TU_NHAP}
           onChange={(e) => {
-            if (e.target.value === TU_NHAP) return setTuNhap(String(ngoai));
+            if (e.target.value === TU_NHAP) {setNguonNhap('nhap-tay');return setTuNhap(String(ngoai));}
             setTuNhap(null);
             setKhu(e.target.value);
           }}>
@@ -150,12 +156,12 @@ export default function TrangGiaiPhap() {
       {tuNhap !== null && (
         <label className={f.form__o}>
           Mức ồn ngoài nhà (dBA)
-          <input className={f.form__nhap} type="number" inputMode="numeric" value={tuNhap} onChange={(e) => setTuNhap(e.target.value)} />
+          <input className={f.form__nhap} type="number" inputMode="numeric" value={tuNhap} onChange={(e) => {setNguonNhap('nhap-tay');setTuNhap(e.target.value);}} />
         </label>
       )}
       {loiNha && <p className={f.form__loi} role="alert">{loiNha}</p>}
       {nguoiDung
-        ? <button type="button" className={f["form__nut-phu"]} disabled={!!loiNha} onClick={luu}>Lưu nhà này</button>
+        ? <button type="button" className={f["form__nut-phu"]} disabled={!!loiNha||dangLuu} onClick={luu}>{dangLuu?'Đang lưu…':'Lưu nhà này'}</button>
         : <p className={f["form__goi-y"]}>Muốn lưu để lần sau khỏi nhập lại? <Link href="/dang-nhap?ve=/giai-phap">Đăng nhập</Link></p>}
       {thongBao && <p className={f.form__xong} role="status">{thongBao}</p>}
     </div>

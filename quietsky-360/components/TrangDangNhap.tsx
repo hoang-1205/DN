@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { dangNhap, TAI_KHOAN_DEMO } from "@/lib/auth";
+import { dangNhap } from "@/lib/auth";
 import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
 import s from "./Trang.module.scss";
@@ -15,10 +15,13 @@ export default function TrangDangNhap() {
   const [email, setEmail] = useState("");
   const [matKhau, setMatKhau] = useState("");
   const [loi, setLoi] = useState("");
+  const [busy,setBusy]=useState(false);
 
   const gui = async (e: React.FormEvent) => {
     e.preventDefault();
+    setBusy(true);setLoi('');
     const kq = await dangNhap(email.trim().toLowerCase(), matKhau);
+    setBusy(false);
     if (kq.ok) router.push(ve);
     else setLoi(kq.loi);
   };
@@ -29,7 +32,7 @@ export default function TrangDangNhap() {
       <div className={s.trang} data-hien>
     <div className={s.trang__form}>
       <p className={s["trang__canh-bao"]}>
-        Bản thử, chưa kiểm tra mật khẩu thật. Đừng nhập mật khẩu bạn đang dùng. Email demo: {TAI_KHOAN_DEMO.email}, mật khẩu gõ 8 ký tự bất kỳ.
+        Đăng nhập bằng tài khoản đã xác nhận email. Nếu dịch vụ chưa được cấu hình, bạn vẫn xem được các trang mô phỏng.
       </p>
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>
@@ -41,7 +44,7 @@ export default function TrangDangNhap() {
           <input className={f.form__nhap} type="password" autoComplete="current-password" required value={matKhau} onChange={(e) => setMatKhau(e.target.value)} />
         </label>
         {loi && <p className={f.form__loi} role="alert">{loi}</p>}
-        <button type="submit" className={f.form__nut}>Đăng nhập</button>
+        <button type="submit" disabled={busy} className={f.form__nut}>{busy?'Đang đăng nhập…':'Đăng nhập'}</button>
         <p>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></p>
       </form>
     </div>

@@ -1,7 +1,7 @@
 // Cho phép cài web lên máy và mở lại được khi mất mạng.
 // Có mạng thì luôn lấy bản mới, mất mạng mới dùng bản đã lưu.
-const KHO = "quietsky-v1";
-const TRANG = ["/", "/theo-doi", "/lich-bay", "/giai-phap", "/phan-anh", "/ban-do-long-thanh.jpg"];
+const KHO = "quietsky-integrated-v2";
+const TRANG = ["/", "/theo-doi", "/lich-bay", "/ban-do-long-thanh.jpg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(KHO).then((k) => k.addAll(TRANG)).then(() => self.skipWaiting()));
@@ -19,6 +19,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   // Không lưu dữ liệu tài khoản, API hay web khác
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api")) return;
+  if (["/dang-nhap", "/dang-ky", "/phan-anh", "/giai-phap"].includes(url.pathname) || url.search) return;
   const laTrang = e.request.mode === "navigate";
   const laFile = url.pathname.startsWith("/_next/static") || /\.(jpg|png)$/.test(url.pathname) || url.pathname === "/_next/image";
   if (!laTrang && !laFile) return;

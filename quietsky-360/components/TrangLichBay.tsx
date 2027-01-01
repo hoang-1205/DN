@@ -4,7 +4,7 @@ import { useState } from "react";
 import { timTram } from "@/data/tram";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import { chuyenQuaKhu, demTheoGio, dinhDangGio } from "@/lib/lich-bay";
-import { useBayGio } from "@/lib/use-gio";
+
 import type { ChuyenBay } from "@/types";
 import ChonTram from "./ChonTram";
 import DauTrang from "./DauTrang";
@@ -28,7 +28,7 @@ const conBaoLau = (phut: number) =>
 export default function TrangLichBay() {
   const [tramId, setTramId] = useKhuVuc();
   const [buoi, setBuoi] = useState<Buoi>("ca-ngay");
-  const bayGio = useBayGio();
+
   const tram = timTram(tramId);
   const truong = tram.loai === "truong-hoc";
   const dem = demTheoGio(tramId);
@@ -39,7 +39,7 @@ export default function TrangLichBay() {
   const it = [...trongNgay].sort((a, b) => a.so - b.so).slice(0, 3);
   const gioTheoThuTu = (ds: typeof nhieu) => [...ds].sort((a, b) => a.gio - b.gio);
 
-  const phutNay = bayGio ? bayGio.getHours() * 60 + bayGio.getMinutes() : null;
+  const phutNay = 9 * 60; // Mốc tham chiếu của kịch bản, không phải giờ hiện tại.
   const tiep = phutNay === null ? null : (chuyen.find((c) => c.phut >= phutNay) ?? chuyen[0] ?? null);
   const cho = tiep && phutNay !== null ? (tiep.phut - phutNay + 1440) % 1440 : 0;
   const loc = chuyen.filter(({ phut }) => {
@@ -61,7 +61,7 @@ export default function TrangLichBay() {
         {tiep && (
           <section className={l["lich__tiep"]} aria-live="polite">
             <div>
-              <h2>Chuyến sắp bay qua {tram.ten}</h2>
+              <h2>Kịch bản 31/12/2026 lúc 09:00 · chuyến tiếp theo qua {tram.ten}</h2>
               <p className={s.trang__cau}>{dinhDangGio(tiep.phut)}, {conBaoLau(cho)}</p>
               <p>{tiep.hang}, chuyến {tiep.ma}, {CHIEU[tiep.chieu].toLowerCase()}</p>
             </div>
@@ -90,7 +90,7 @@ export default function TrangLichBay() {
                   aria-label={dem.slice(dau, dau + 12).map((so, i) => `${dau + i}h ${so} chuyến`).join(", ")}>
                   {dem.slice(dau, dau + 12).map((so, i) => (
                     <g key={i} transform={`translate(${i * 31} 0)`}>
-                      {bayGio?.getHours() === dau + i && <rect width={31} height={nhieuNhat * 27 + 34} rx={8} className={l["lich__gio-nay"]} />}
+                      {9 === dau + i && <rect width={31} height={nhieuNhat * 27 + 34} rx={8} className={l["lich__gio-nay"]} />}
                       {Array.from({ length: so }, (_, k) => (
                         <path key={k} transform={`translate(3 ${(nhieuNhat - k - 1) * 27 + 2}) scale(1.04)`} className={l["lich__may-bay"]}
                           d="M21 15v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V8l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z" />

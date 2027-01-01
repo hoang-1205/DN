@@ -11,6 +11,7 @@ import { coMuaGio } from "@/lib/thoi-tiet";
 import { mucHienTai } from "@/lib/thong-ke";
 import { useBayGio, useThoiTiet } from "@/lib/use-gio";
 import type { KhoChiu } from "@/types";
+import {AREA_NAMES} from '@/lib/demo-data';
 import ChonTram from "./ChonTram";
 import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
@@ -39,8 +40,8 @@ export default function TrangPhanAnh() {
   const nguoiDung = useNguoiDung();
   const thoiTiet = useThoiTiet();
   const bayGio = useBayGio();
-  const cuaToi = usePhanAnhCuaToi(nguoiDung?.email);
-  const tongHop = useTongHop();
+  const {rows:cuaToi,error:loiCuaToi,loading:taiCuaToi} = usePhanAnhCuaToi(nguoiDung?.email);
+  const {rows:tongHop,error:loiTongHop,loading:taiTongHop} = useTongHop();
   const [tramId, setTramId] = useKhuVuc();
   const nhap = useKho(khoNhap);
   const { khoChiu, gioKhac, noiDung } = nhap;
@@ -70,7 +71,7 @@ export default function TrangPhanAnh() {
       coMuaGio: kemSoDo && gioKhac === null && thoiTiet.trangThai === "xong" ? coMuaGio(thoiTiet.duLieu) : null,
     });
     setDangGui(false);
-    setThongBao(kq.ok ? { ok: true, chu: "Đã gửi phản ánh. Cảm ơn bạn!" } : { ok: false, chu: kq.loi });
+    setThongBao(kq.ok ? { ok: true, chu: "Đã gửi phản ánh, đang chờ duyệt." } : { ok: false, chu: kq.loi });
     if (kq.ok) khoNhap.dat(NHAP_TRONG);
   };
 
@@ -112,13 +113,13 @@ export default function TrangPhanAnh() {
               </fieldset>
               <label className={f.form__o}>
                 Kể thêm vài dòng
-                <textarea className={f.form__nhap} rows={3} maxLength={500} required value={noiDung}
+                <textarea className={f.form__nhap} rows={3} minLength={10} maxLength={1000} required value={noiDung}
                   placeholder="Ví dụ: máy bay bay thấp, con tôi giật mình" onChange={(e) => ghi({ noiDung: e.target.value })} />
                 <span className={f["form__goi-y"]}>Không cần ghi tên hay địa chỉ nhà.</span>
               </label>
               <label className={f.form__chon}>
                 <input type="checkbox" checked={kemSoDo} onChange={(e) => setKemSoDo(e.target.checked)} />
-                Gửi kèm mức ồn trạm gần nhất và mưa gió (số mô phỏng)
+                Kèm snapshot trạm đại diện khu vực từ máy chủ (mô phỏng, có thời điểm gốc)
               </label>
               {nguoiDung ? (
                 <button type="submit" className={f.form__nut} disabled={dangGui}>Gửi phản ánh</button>
@@ -133,6 +134,9 @@ export default function TrangPhanAnh() {
           </section>
           <section className={`${s.trang__khung} ${p["phan-anh__cot"]}`}>
             <h2>Khu nào phản ánh nhiều?</h2>
+            {taiTongHop&&<p>Đang tải…</p>}
+            {loiTongHop&&<p role="alert" className={f.form__loi}>{loiTongHop}</p>}
+            {!taiTongHop&&!loiTongHop&&!tongHop.length&&<p>Chưa có tổng hợp đủ điều kiện.</p>}
             <ul className={p["phan-anh__khu"]}>
               {tongHop.map((t) => (
                 <li key={t.tramId}>
@@ -141,20 +145,19 @@ export default function TrangPhanAnh() {
                 </li>
               ))}
             </ul>
-            <p>Có sẵn số mẫu. Đây là cảm nhận của người dân, để riêng với số đo của trạm.</p>
+            <p>Chỉ tổng hợp phản ánh đã duyệt khi có ít nhất 3 người gửi trong khu. Cảm nhận chủ quan tách riêng số đo của trạm.</p>
           </section>
         </div>
         {nguoiDung && (
           <section className={s.trang__khung}>
             <h2>Phản ánh của tôi</h2>
-            {cuaToi.length === 0 ? <p>Bạn chưa gửi phản ánh nào.</p> : (
+            {loiCuaToi&&<p role="alert" className={f.form__loi}>{loiCuaToi}</p>}
+            {taiCuaToi ? <p>Đang tải…</p> : cuaToi.length === 0 ? <p>{loiCuaToi?'Chưa tải được phản ánh.':'Bạn chưa gửi phản ánh nào.'}</p> : (
               <ul className={s.trang__ds}>
                 {cuaToi.map((x) => (
                   <li key={x.id}>
-                    <strong>{timTram(x.tramId).ten}</strong>, {new Date(x.luc).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}. {KHO_CHIU[x.khoChiu].ten}.
-                    {x.mucOnTram !== null && ` Trạm mô phỏng: ${x.mucOnTram} dBA.`}
-                    {x.coMuaGio && " Lúc đó có mưa gió."}<br />
-                    {x.noiDung}
+                    <strong>{AREA_NAMES[x.area_id]??x.area_id}</strong>, {new Date(x.occurred_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}. Mức khó chịu {x.annoyance}/5.
+                    <br />{x.status==='pending'?'Chờ duyệt':x.status==='approved'?'Đã duyệt':'Không được duyệt'} · {x.content}
                   </li>
                 ))}
               </ul>

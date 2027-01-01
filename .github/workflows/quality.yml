@@ -29,15 +29,39 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
-        with:
-          ref: 03230b8a6cc3ab73ac6f08bd42b0f1e7b65d1788
-          path: .integration-core
-          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci
       - run: npm run test:integration
         env:
-          QUIETSKY_CORE_DIR: ${{ github.workspace }}/.integration-core/sangtaodongnai
+          QUIETSKY_CORE_DIR: ${{ github.workspace }}/sangtaodongnai
+  integrated-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: quietsky-360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+  algorithms:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: sangtaodongnai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build

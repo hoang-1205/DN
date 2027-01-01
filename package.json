@@ -1,0 +1,13 @@
+{
+  "name":"quietsky-develop",
+  "private":true,
+  "scripts":{
+    "install:all":"npm --prefix quietsky-360 ci && npm --prefix LamVc ci && npm --prefix sangtaodongnai ci",
+    "dev":"npm --prefix quietsky-360 run dev",
+    "build":"npm --prefix quietsky-360 run build",
+    "start":"npm --prefix quietsky-360 start",
+    "test":"npm --prefix quietsky-360 test && npm --prefix LamVc test && npm --prefix sangtaodongnai test",
+    "typecheck":"npm --prefix quietsky-360 run typecheck && npm --prefix LamVc run typecheck && npm --prefix sangtaodongnai run typecheck",
+    "lint":"npm --prefix quietsky-360 run lint"
+  }
+}

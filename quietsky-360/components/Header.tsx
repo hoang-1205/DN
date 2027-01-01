@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect,useState } from "react";
 import { dangXuat, useNguoiDung } from "@/lib/auth";
 import { taoKho, useKho } from "@/lib/kho";
 import IconMenu, { MENU } from "./IconMenu";
@@ -14,6 +14,7 @@ export default function Header() {
   const duongDan = usePathname();
   const nguoiDung = useNguoiDung();
   const chuTo = useKho(khoChuTo);
+  const [loi,setLoi]=useState('');
 
   useEffect(() => {
     document.documentElement.dataset.chu = chuTo ? "to" : "";
@@ -41,11 +42,12 @@ export default function Header() {
             {chuTo ? "Chữ vừa" : "Chữ to"}
           </button>
           {nguoiDung ? (
-            <button type="button" className={s.header__nut} onClick={() => dangXuat()}>Đăng xuất</button>
+            <button type="button" className={s.header__nut} onClick={() => {setLoi('');dangXuat().catch(error=>setLoi(error instanceof Error?error.message:'Không đăng xuất được.'));}}>Đăng xuất</button>
           ) : (
             <Link href="/dang-nhap" className={s.header__nut}>Đăng nhập</Link>
           )}
         </div>
+        {loi&&<p role="alert">{loi}</p>}
       </div>
     </header>
   );
