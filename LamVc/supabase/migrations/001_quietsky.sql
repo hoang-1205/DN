@@ -88,7 +88,7 @@ create function private.refresh_summary() returns trigger language plpgsql secur
 begin
  -- Serialize aggregation to avoid concurrent moderation leaving a stale count.
  perform pg_advisory_xact_lock(360360);
- delete from public.reflection_summary;
+ delete from public.reflection_summary where true;
  insert into public.reflection_summary
  select area_id,count(*),now() from public.reflections where status='approved'
  group by area_id having count(distinct user_id)>=3;
