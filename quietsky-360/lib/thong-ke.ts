@@ -62,4 +62,17 @@ export function mucHienTai(stationId:string,hour:number):number {
   if(result===null||result===undefined)throw new Error('Chưa có dữ liệu hợp lệ.');
   return result;
 }
-export const mucOnNhatNgay=(stationId:string)=>Math.max(...laySoDo(stationId,'ngay',new Date(DEMO_END)).map(r=>r.laeq));
+export function mucOnNhatNgay(stationId:string,ngay:string=DEMO_DATE):number|null {
+  const rows=laySoDo(stationId,'ngay',new Date(DEMO_END),ngay);
+  return rows.length?Math.max(...rows.map(r=>r.laeq)):null;
+}
+// Mức ồn ngoài nhà cho trang Giải pháp: ưu tiên số tự nhập, nếu không thì lấy giờ ồn nhất theo trạm và ngày đã chọn
+export function mucOnNgoaiGiaiPhap(stationId:string,ngay:string,tuNhap:string|null):number|null {
+  if(tuNhap!==null){
+    if(tuNhap.trim()==='')return null;
+    const v=Number(tuNhap);
+    return Number.isFinite(v)?v:null;
+  }
+  const muc=mucOnNhatNgay(stationId,ngay);
+  return muc===null?null:Math.round(muc);
+}

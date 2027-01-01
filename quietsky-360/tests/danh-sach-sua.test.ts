@@ -5,7 +5,7 @@ import { compareVerification, optimizeBudget, simulateHome } from "@/lib/cach-am
 import { gioViet, sangOChon, tuOChon } from "@/lib/gio";
 import { trangThaiTram } from "@/lib/ket-noi";
 import { chuyenQuaKhu, demTheoGio, xepGioTheoLaeq } from "@/lib/lich-bay";
-import { laySoDo, tinhThongKe } from "@/lib/thong-ke";
+import { laySoDo, mucOnNgoaiGiaiPhap, mucOnNhatNgay, tinhThongKe } from "@/lib/thong-ke";
 import type { HoSoNha } from "@/types";
 
 const BINH_SON = "ST-LT-01";
@@ -91,4 +91,53 @@ test("14: kết quả xấu đi và dự tính đổi theo hồ sơ", () => {
   assert.equal(xau.doLech, 15);
   assert.equal(compareVerification({ ngoai: 75, trong: 53 }, { ngoai: 75, trong: 45 }, 6, "nhap-tay").doLech, 2);
   assert.throws(() => compareVerification({ ngoai: 75, trong: -1 }, { ngoai: 75, trong: 45 }, 10, "nhap-tay"));
+});
+
+test("21: trang Giải pháp đồng bộ ngày và trạm, không ghi đè mức ồn tự nhập và xử lý ngày không có dữ liệu", () => {
+  // Kiểm tra mucOnNhatNgay phản ánh đúng giờ ồn nhất theo từng (trạm, ngày)
+  const ngayA = "2026-12-31";
+  const ngayB = "2026-12-28";
+  const mucA = mucOnNhatNgay(BINH_SON, ngayA);
+  const mucB = mucOnNhatNgay(BINH_SON, ngayB);
+  const expectedA = Math.max(...laySoDo(BINH_SON, "ngay", luc("09:00"), ngayA).map((r) => r.laeq));
+  const expectedB = Math.max(...laySoDo(BINH_SON, "ngay", luc("09:00"), ngayB).map((r) => r.laeq));
+  assert.equal(mucA, expectedA);
+  assert.equal(mucB, expectedB);
+  assert.ok(mucA !== null && mucB !== null);
+
+  // Tìm một ngày trong chuỗi 30 ngày có mức ồn đỉnh khác với 31/12/2026 để xác nhận không bị khóa cứng ngày mặc định
+  const ngayKhac = Array.from({ length: 29 }, (_, i) => `2026-12-${String(i + 2).padStart(2, "0")}`)
+    .find((d) => {
+      const m = mucOnNhatNgay(BINH_SON, d);
+      return m !== null && Math.round(m) !== Math.round(mucA);
+    });
+  assert.ok(ngayKhac, "Phải có ngày trong chuỗi 30 ngày có mức ồn đỉnh khác 31/12/2026");
+
+  const ngoaiMacDinh = mucOnNgoaiGiaiPhap(BINH_SON, ngayA, null);
+  const ngoaiNgayKhac = mucOnNgoaiGiaiPhap(BINH_SON, ngayKhac, null);
+  assert.equal(ngoaiMacDinh, Math.round(mucA));
+  assert.equal(ngoaiNgayKhac, Math.round(mucOnNhatNgay(BINH_SON, ngayKhac)!));
+  assert.notEqual(ngoaiMacDinh, ngoaiNgayKhac);
+
+  // Đổi trạm cũng cập nhật đúng mức ồn của trạm đó trong cùng ngày
+  const ngoaiLongAn = mucOnNgoaiGiaiPhap("ST-LT-03", ngayA, null);
+  assert.equal(ngoaiLongAn, Math.round(mucOnNhatNgay("ST-LT-03", ngayA)!));
+
+  // Không ghi đè mức ồn người dùng tự nhập dù đổi ngày (kể cả ngày không có dữ liệu) hay đổi trạm
+  assert.equal(mucOnNgoaiGiaiPhap(BINH_SON, ngayA, "72"), 72);
+  assert.equal(mucOnNgoaiGiaiPhap(BINH_SON, ngayKhac, "72"), 72);
+  assert.equal(mucOnNgoaiGiaiPhap("ST-LT-03", "2027-01-05", "72"), 72);
+  assert.equal(mucOnNgoaiGiaiPhap(BINH_SON, ngayA, ""), null);
+
+  // Ngày không có dữ liệu trả về null (không trả -Infinity hay 0 dBA)
+  for (const ngayTrong of ["2026-12-01", "2027-01-05", ""]) {
+    assert.equal(mucOnNhatNgay(BINH_SON, ngayTrong), null);
+    assert.equal(mucOnNgoaiGiaiPhap(BINH_SON, ngayTrong, null), null);
+  }
+
+  // Kiểm tra xuyên suốt QuietTwin -> QuietBudget khi đổi ngày đồng bộ
+  const kqNgayA = simulateHome({ ...chuan, mucOnNgoai: ngoaiMacDinh! });
+  const kqNgayKhac = simulateHome({ ...chuan, mucOnNgoai: ngoaiNgayKhac! });
+  assert.equal(kqNgayA.rTongHop, kqNgayKhac.rTongHop);
+  assert.notEqual(kqNgayA.mucTrongNha, kqNgayKhac.mucTrongNha);
 });
