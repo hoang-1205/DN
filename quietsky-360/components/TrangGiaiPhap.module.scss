@@ -99,6 +99,9 @@
 
   &__het-dong { grid-column: 1 / -1; }
 
+  // Bảng giá ngắn, hiện hết để thấy cả phần mở rộng
+  &__gia > div { max-height: none; }
+
   &__hai-nha {
     display: grid;
     gap: $k5;

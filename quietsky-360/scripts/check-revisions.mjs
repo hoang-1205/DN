@@ -91,6 +91,8 @@ async function kiemTra(width) {
   await page.getByRole('heading',{name:/nhiều nhất qua khe hở/}).waitFor();await thay('28,6 dB',true);
   await nut(/Tiếp: việc nên/,false).click();
   for(const so of ['3.650.000đ','1.350.000đ','12,4 dB'])await thay(so,true);
+  for(const [nhom,viec] of [['Kịch bản chuẩn','Thay cửa sổ kính hộp'],['Phần mở rộng (tường, mái)','Làm trần cách âm']])
+    await page.locator('tbody').filter({hasText:nhom}).filter({hasText:viec}).waitFor();
   await nut('0đ').click();await thay('Số tiền này chưa đủ');await thay('Chưa có tiền vẫn làm được');
   await nut('5.000.000đ').click();
 

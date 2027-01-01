@@ -26,18 +26,18 @@ export const VAT_LIEU: VatLieu[] = [
   { id: "ho-nhieu", ten: "Cửa hở nhiều", boPhan: "khe", r: r("gap_open_crack") },
 ];
 
-const viecLam = (id: string, maChung: string, ten: string, boPhan: BoPhan, khoang: string): PhuongAn => {
+const viecLam = (id: string, maChung: string, ten: string, boPhan: BoPhan, khoang: string, moRong = false): PhuongAn => {
   const muc = DEFAULT_UPGRADE_CATALOG.find((m) => m.id === maChung);
   if (!muc) throw new Error(`Thiếu giải pháp ${maChung} trong danh mục chung.`);
-  return { id, ten, boPhan, khoang, gia: muc.unitCostVnd, theoM2: muc.pricingMode === "per_sqm", rMoi: muc.afterSoundReductionDb };
+  return { id, ten, boPhan, khoang, gia: muc.unitCostVnd, theoM2: muc.pricingMode === "per_sqm", rMoi: muc.afterSoundReductionDb, moRong };
 };
 
 // Hai việc đầu thuộc kịch bản chuẩn, hai việc sau là phần mở rộng cho tường và mái
 export const PHUONG_AN: PhuongAn[] = [
   viecLam("gioang", "upg_gap_seal_basic", "Dán gioăng, bịt khe cửa", "khe", "100.000 đến 200.000đ"),
   viecLam("kinh-hop", "upg_window_double_glazed", "Thay cửa sổ kính hộp", "cua-so", "1,5 đến 4 triệu đồng/m²"),
-  viecLam("vach", "upg_wall_acoustic_lining", "Làm vách cách âm", "tuong", "600.000 đến 950.000đ/m²"),
-  viecLam("tran", "upg_roof_acoustic_ceiling", "Làm trần cách âm", "mai", "800.000 đến 1,2 triệu đồng/m²"),
+  viecLam("vach", "upg_wall_acoustic_lining", "Làm vách cách âm", "tuong", "600.000 đến 950.000đ/m²", true),
+  viecLam("tran", "upg_roof_acoustic_ceiling", "Làm trần cách âm", "mai", "800.000 đến 1,2 triệu đồng/m²", true),
 ];
 
 export const TEN_BO_PHAN: Record<BoPhan, string> = {

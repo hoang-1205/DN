@@ -39,7 +39,7 @@ Cách kiểm:
 | Mục | Tình trạng | Ghi chú |
 |---|---|---|
 | 01–11 | Đạt | Xem bảng chức năng. Mục 04 được thử bằng nút ngắt trạm, không phải chờ đủ 5 phút |
-| 12 | Đạt một phần | Giá và hệ số lấy từ một danh mục chung, có ghi là giả định. Bảng giá trên web chưa ghi việc nào thuộc kịch bản chuẩn, việc nào là mở rộng (vách, trần) |
+| 12 | Đạt | Giá và hệ số lấy từ một danh mục chung, có ghi là giả định. Bảng giá tách nhóm "Kịch bản chuẩn" và "Phần mở rộng (tường, mái)" |
 | 13–14 | Đạt | |
 | 15 | Đạt | Tổng hợp theo khu đã thử trên Supabase thật |
 | 16 | Còn thiếu | Cần gửi thử trên web bằng tài khoản thật. Quyền riêng tư đạt trên Supabase thật; giới hạn 5 lần/ngày đã đạt khi chạy `rls.sql` ở phiên trước |

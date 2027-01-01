@@ -291,11 +291,14 @@ export default function TrangGiaiPhap() {
                 <div className={s.trang__cuon}>
                   <table className={s.trang__bang}>
                     <thead><tr><th>Việc làm</th><th>Giá đang dùng</th><th>Khoảng tham khảo</th><th>R sau khi làm</th></tr></thead>
-                    <tbody>
-                      {PHUONG_AN.map((p) => (
-                        <tr key={p.id}><td>{p.ten}</td><td>{tien(p.gia)}{p.theoM2 && "/m²"}</td><td>{p.khoang}</td><td>{p.rMoi} dB</td></tr>
-                      ))}
-                    </tbody>
+                    {[false, true].map((moRong) => (
+                      <tbody key={String(moRong)}>
+                        <tr><th colSpan={4} scope="rowgroup">{moRong ? "Phần mở rộng (tường, mái)" : "Kịch bản chuẩn"}</th></tr>
+                        {PHUONG_AN.filter((p) => p.moRong === moRong).map((p) => (
+                          <tr key={p.id}><td>{p.ten}</td><td>{tien(p.gia)}{p.theoM2 && "/m²"}</td><td>{p.khoang}</td><td>{p.rMoi} dB</td></tr>
+                        ))}
+                      </tbody>
+                    ))}
                   </table>
                 </div>
                 <p>R là chỉ số cản âm, càng cao càng chặn ồn tốt. Đây là số giả định của nhóm, chưa phải báo giá hay kết quả đo.</p>

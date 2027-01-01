@@ -79,6 +79,7 @@ export interface PhuongAn {
   theoM2: boolean;
   khoang: string;
   rMoi: number;
+  moRong: boolean; // false: thuộc kịch bản chuẩn
 }
 
 export interface ToHop {
