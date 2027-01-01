@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { timTram } from "@/data/tram";
 import { useNguoiDung } from "@/lib/auth";
+import { gioViet, sangOChon, tuOChon } from "@/lib/gio";
+import { useKetNoi } from "@/lib/ket-noi";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import { taoKho, useKho } from "@/lib/kho";
 import { guiPhanAnh, usePhanAnhCuaToi, useTongHop } from "@/lib/phan-anh";
@@ -33,9 +34,6 @@ const NHAP_TRONG: BanNhap = { khoChiu: "vua", gioKhac: null, noiDung: "" };
 // Giữ lại chữ đang viết khi người dùng qua trang đăng nhập rồi quay lại
 const khoNhap = taoKho<BanNhap>("qs-nhap-phan-anh", NHAP_TRONG);
 
-// Giờ địa phương theo dạng ô chọn ngày giờ của trình duyệt cần
-const choOChon = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-
 export default function TrangPhanAnh() {
   const nguoiDung = useNguoiDung();
   const thoiTiet = useThoiTiet();
@@ -43,6 +41,7 @@ export default function TrangPhanAnh() {
   const {rows:cuaToi,error:loiCuaToi,loading:taiCuaToi} = usePhanAnhCuaToi(nguoiDung?.email);
   const {rows:tongHop,error:loiTongHop,loading:taiTongHop} = useTongHop();
   const [tramId, setTramId] = useKhuVuc();
+  const { matKetNoi } = useKetNoi(bayGio);
   const nhap = useKho(khoNhap);
   const { khoChiu, gioKhac, noiDung } = nhap;
   const ghi = (moi: Partial<BanNhap>) => khoNhap.dat({ ...nhap, ...moi });
@@ -54,20 +53,20 @@ export default function TrangPhanAnh() {
   const gui = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!nguoiDung) return;
-    const luc = gioKhac === null ? new Date() : new Date(gioKhac);
+    const luc = gioKhac === null ? new Date() : tuOChon(gioKhac);
     if (Number.isNaN(luc.getTime()) || luc.getTime() > Date.now()) {
       setThongBao({ ok: false, chu: "Thời gian chưa đúng. Hãy chọn lúc đã xảy ra." });
       return;
     }
     setDangGui(true);
-    const coSoDo = kemSoDo && timTram(tramId).trangThai === "hoat-dong";
+    const coSoDo = kemSoDo && !matKetNoi(tramId);
     const kq = await guiPhanAnh({
       email: nguoiDung.email,
       tramId,
       luc: luc.toISOString(),
       khoChiu,
       noiDung: noiDung.trim(),
-      mucOnTram: coSoDo ? Math.round(mucHienTai(tramId, luc.getHours())) : null,
+      mucOnTram: coSoDo ? Math.round(mucHienTai(tramId, gioViet(luc))) : null,
       coMuaGio: kemSoDo && gioKhac === null && thoiTiet.trangThai === "xong" ? coMuaGio(thoiTiet.duLieu) : null,
     });
     setDangGui(false);
@@ -87,12 +86,12 @@ export default function TrangPhanAnh() {
               <fieldset className={f.form__nhom}>
                 <legend>Ồn lúc nào?</legend>
                 <label className={f.form__chon}><input type="radio" name="luc" checked={gioKhac === null} onChange={() => ghi({ gioKhac: null })} /> Ngay lúc này</label>
-                <label className={f.form__chon}><input type="radio" name="luc" checked={gioKhac !== null} onChange={() => ghi({ gioKhac: choOChon(new Date()) })} /> Lúc khác</label>
+                <label className={f.form__chon}><input type="radio" name="luc" checked={gioKhac !== null} onChange={() => ghi({ gioKhac: sangOChon(new Date()) })} /> Lúc khác</label>
               </fieldset>
               {gioKhac !== null && (
                 <label className={f.form__o}>
                   Chọn ngày giờ
-                  <input className={f.form__nhap} type="datetime-local" required max={bayGio ? choOChon(bayGio) : undefined}
+                  <input className={f.form__nhap} type="datetime-local" required max={bayGio ? sangOChon(bayGio) : undefined}
                     value={gioKhac} onChange={(e) => ghi({ gioKhac: e.target.value })} />
                 </label>
               )}
@@ -163,7 +162,7 @@ export default function TrangPhanAnh() {
               <ul className={s.trang__ds}>
                 {cuaToi.map((x) => (
                   <li key={x.id}>
-                    <strong>{AREA_NAMES[x.area_id]??x.area_id}</strong>, {new Date(x.occurred_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}. {x.annoyance >= 4 ? KHO_CHIU.nhieu.ten : x.annoyance >= 2 ? KHO_CHIU.vua.ten : KHO_CHIU.it.ten}.
+                    <strong>{AREA_NAMES[x.area_id]??x.area_id}</strong>, {new Date(x.occurred_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" })}. {x.annoyance >= 4 ? KHO_CHIU.nhieu.ten : x.annoyance >= 2 ? KHO_CHIU.vua.ten : KHO_CHIU.it.ten}.
                     <br />{x.status==='pending'?'Chờ duyệt':x.status==='approved'?'Đã duyệt':'Không được duyệt'}: {x.content}
                   </li>
                 ))}

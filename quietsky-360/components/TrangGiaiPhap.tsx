@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DS_TRAM, timTram } from "@/data/tram";
-import { PHAN_MAC_DINH, taoPhan, TEN_BO_PHAN, VAT_LIEU } from "@/data/vat-lieu";
+import { KICH_BAN_CHUAN, PHAN_MAC_DINH, PHUONG_AN, taoPhan, TEN_BO_PHAN, VAT_LIEU } from "@/data/vat-lieu";
 import { useNguoiDung } from "@/lib/auth";
 import { optimizeBudget, simulateHome, tinhGia } from "@/lib/cach-am";
 import { useKhuVuc } from "@/lib/khu-vuc";
@@ -20,7 +20,8 @@ import g from "./TrangGiaiPhap.module.scss";
 
 const BUOC = ["Nhà của bạn", "Chỗ ồn lọt vào", "Việc nên làm", "So trước và sau"];
 const BO_PHAN: BoPhan[] = ["tuong", "mai", "cua-so", "khe"];
-const TIEN_NHANH = [0, 500000, 5000000, 20000000];
+const TIEN_NHANH = [0, 500000, 5000000, 10000000];
+const TIEN_MAC_DINH = "500000";
 const TU_NHAP = "tu-nhap";
 const tien = (v: number) => `${Math.round(v).toLocaleString("vi-VN")}đ`;
 
@@ -35,10 +36,10 @@ const MEO: Record<LoaiCongTrinh, string[]> = {
   "nha-o": [
     "Đóng cửa phía có máy bay lúc ồn, mở lại sau đó để thoáng.",
     "Chuyển giường, bàn học sang phòng xa đường bay.",
-    "Cho trẻ ngủ trưa, học bài vào giờ ít chuyến (xem trang Lịch bay).",
+    "Cho trẻ ngủ trưa, học bài vào giờ yên (xem trang Lịch bay).",
   ],
   "truong-hoc": [
-    "Xếp giờ kiểm tra vào lúc ít chuyến (xem trang Lịch bay).",
+    "Xếp giờ kiểm tra vào giờ yên (xem trang Lịch bay).",
     "Đổi lớp cần yên tĩnh sang dãy phòng xa đường bay.",
     "Sửa phòng gần đường bay nhất trước, không cần làm cả trường.",
   ],
@@ -55,7 +56,7 @@ export default function TrangGiaiPhap() {
   const [tuNhap, setTuNhap] = useState<string | null>(null);
   const [nguonNhap,setNguonNhap]=useState<Nguon>('nhap-tay');
   const [dangLuu,setDangLuu]=useState(false);
-  const [tienChu, setTienChu] = useState("500000");
+  const [tienChu, setTienChu] = useState(TIEN_MAC_DINH);
   const [thongBao, setThongBao] = useState("");
 
   const ngoai = tuNhap === null ? Math.round(mucOnNhatNgay(khu)) : Number(tuNhap);
@@ -65,7 +66,9 @@ export default function TrangGiaiPhap() {
       ? "Mức ồn ngoài nhà cần từ 30 đến 120 dBA."
       : phan.some((p) => p.boPhan !== "khe" && !(p.dienTich > 0 && p.dienTich <= 1000))
         ? "Diện tích cần lớn hơn 0 và không quá 1.000 m²."
-        : null;
+        : phan.some((p) => p.boPhan === "khe" && !(p.dienTich >= 0.0001 && p.dienTich <= 1))
+          ? "Khe hở cần từ 1 đến 10.000 cm²."
+          : null;
   const loiTien = tienChu === "" || !Number.isFinite(nganSach) || nganSach<0 ? "Ngân sách phải là số từ 0 đồng trở lên." : null;
 
   const nha: HoSoNha = { loai, mucOnNgoai: ngoai, phan, nguon: tuNhap === null ? "mo-phong" : nguonNhap };
@@ -86,6 +89,22 @@ export default function TrangGiaiPhap() {
     setPhan(phan.map((p) => (p.boPhan === b ? taoPhan(id, p.dienTich) : p)));
   const doiDienTich = (b: BoPhan, v: number) =>
     setPhan(phan.map((p) => (p.boPhan === b ? { ...p, dienTich: v } : p)));
+  // Về đúng như lúc mới mở trang: hồ sơ, vật liệu, mức ồn, ngân sách và kết quả
+  const lamLai = () => {
+    doiLoai("nha-o");
+    setTuNhap(null);
+    setNguonNhap("nhap-tay");
+    setTienChu(TIEN_MAC_DINH);
+    sangBuoc(0);
+  };
+  const moViDu = () => {
+    setLoai("nha-o");
+    setPhan(KICH_BAN_CHUAN.phan);
+    setTuNhap(String(KICH_BAN_CHUAN.ngoai));
+    setNguonNhap("mo-phong");
+    setTienChu(String(KICH_BAN_CHUAN.nganSach));
+    setThongBao("Đã mở ví dụ mẫu: tường 10 m², cửa sổ 2 m², khe 100 cm², không tính mái, có 5 triệu đồng. Bấm Tiếp để xem kết quả.");
+  };
   const moNhaCu = (cu: HoSoNha) => {
     setLoai(cu.loai);
     setPhan(cu.phan);
@@ -114,6 +133,7 @@ export default function TrangGiaiPhap() {
       <h2>Kể về một phòng trong nhà bạn</h2>
       {loiTaiNha&&<p role="alert" className={f.form__loi}>{loiTaiNha}</p>}
       {daLuu && <button type="button" className={f["form__nut-phu"]} onClick={() => moNhaCu(daLuu)}>Mở nhà đã lưu</button>}
+      <button type="button" className={f["form__nut-phu"]} onClick={moViDu}>Xem ví dụ mẫu của nhóm</button>
       <fieldset className={f.form__nhom}>
         <legend>Đây là</legend>
         <label className={f.form__chon}><input type="radio" name="loai" checked={loai === "nha-o"} onChange={() => doiLoai("nha-o")} /> Nhà ở</label>
@@ -123,7 +143,7 @@ export default function TrangGiaiPhap() {
         const p = phan.find((x) => x.boPhan === b);
         if (!p) return null;
         return (
-          <div key={b} className={b === "khe" ? undefined : g["giai-phap__dong"]}>
+          <div key={b} className={b === "khe" && p.vatLieuId === "kin" ? undefined : g["giai-phap__dong"]}>
             <label className={f.form__o}>
               {HOI[b]}
               <select className={f.form__nhap} value={p.vatLieuId} onChange={(e) => doiVatLieu(b, e.target.value)}>
@@ -136,6 +156,18 @@ export default function TrangGiaiPhap() {
                 <input className={f.form__nhap} type="number" inputMode="decimal" min={0.1} step={0.1}
                   value={p.dienTich || ""} onChange={(e) => doiDienTich(b, Number(e.target.value))} />
               </label>
+            )}
+            {b === "khe" && p.vatLieuId !== "kin" && (
+              <>
+                <label className={f.form__o}>
+                  Số cm² hở
+                  <input className={f.form__nhap} type="number" inputMode="numeric" min={1} max={10000} step={1}
+                    value={p.dienTich ? Math.round(p.dienTich * 10000) : ""} onChange={(e) => doiDienTich(b, Math.round(Number(e.target.value)) / 10000)} />
+                </label>
+                <p className={`${f["form__goi-y"]} ${g["giai-phap__het-dong"]}`}>
+                  Web giả định hở ít là 100 cm², hở nhiều là 300 cm². Khe rộng 1 cm, dài 1 m là 100 cm².
+                </p>
+              </>
             )}
           </div>
         );
@@ -253,6 +285,22 @@ export default function TrangGiaiPhap() {
                 </ul>
               </section>
             )}
+            {buoc === 2 && (
+              <section className={`${s.trang__khung} ${g["giai-phap__gia"]}`}>
+                <h2>Giá và hệ số web đang giả định</h2>
+                <div className={s.trang__cuon}>
+                  <table className={s.trang__bang}>
+                    <thead><tr><th>Việc làm</th><th>Giá đang dùng</th><th>Khoảng tham khảo</th><th>R sau khi làm</th></tr></thead>
+                    <tbody>
+                      {PHUONG_AN.map((p) => (
+                        <tr key={p.id}><td>{p.ten}</td><td>{tien(p.gia)}{p.theoM2 && "/m²"}</td><td>{p.khoang}</td><td>{p.rMoi} dB</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p>R là chỉ số cản âm, càng cao càng chặn ồn tốt. Đây là số giả định của nhóm, chưa phải báo giá hay kết quả đo.</p>
+              </section>
+            )}
             <section className={`${s.trang__khung} ${g["giai-phap__noi-dung"]}`}>{[buocNha, buocLot, buocTien][buoc]}</section>
           </div>
         )}
@@ -268,7 +316,7 @@ export default function TrangGiaiPhap() {
                 <li><strong>Không bịt</strong> lối thoát hiểm, lỗ thông gió, lỗ thoát khí của bếp gas hoặc máy nước nóng gas.</li>
                 {maiTon && <li>Mái tôn ồn hơn khi mưa, nên ưu tiên làm trần hoặc lót lớp cách âm dưới mái.</li>}
                 <li>Rèm dày chỉ hỗ trợ thêm một chút, không thay được việc bịt khe.</li>
-                <li>Giá là mức cao nhất trong khoảng tham khảo, hãy hỏi cửa hàng gần nhà.</li>
+                <li>Giá trên web là số giả định, hãy hỏi cửa hàng gần nhà trước khi làm.</li>
               </ul>
             </section>
           </div>
@@ -279,10 +327,10 @@ export default function TrangGiaiPhap() {
         ) : <p className={s["trang__canh-bao"]}>Bạn quay lại bước 3 nhập số tiền trước nhé.</p>)}
 
         <div className={g["giai-phap__chuyen"]}>
-          {buoc > 0 ? <button type="button" className={f["form__nut-phu"]} onClick={() => sangBuoc(buoc - 1)}>Quay lại</button> : <span />}
+          {buoc > 0 ? <button type="button" className={f["form__nut-phu"]} onClick={() => sangBuoc(buoc - 1)}>Quay lại</button> : <button type="button" className={f["form__nut-phu"]} onClick={lamLai}>Làm lại từ đầu</button>}
           {buoc < 3
             ? <button type="button" className={f.form__nut} disabled={!!loiNha} onClick={() => sangBuoc(buoc + 1)}>Tiếp: {BUOC[buoc + 1].toLowerCase()}</button>
-            : <button type="button" className={f.form__nut} onClick={() => sangBuoc(0)}>Làm lại từ đầu</button>}
+            : <button type="button" className={f.form__nut} onClick={lamLai}>Làm lại từ đầu</button>}
         </div>
       </div>
     </>

@@ -1,0 +1,13 @@
+@use "../styles" as *;
+
+.nhan {
+  display: block;
+  width: fit-content;
+  margin-bottom: $k2;
+  padding: 0 $k2;
+  border-radius: $k1;
+  background: $mau-canh-bao-nhat;
+  color: $mau-canh-bao;
+  font-size: $co-nho;
+  font-weight: 700;
+}

@@ -1,27 +1,43 @@
+import { getMaterialById } from "@quietsky/data/materials";
+import { DEFAULT_UPGRADE_CATALOG } from "@quietsky/data/upgrades";
 import type { BoPhan, LoaiCongTrinh, PhanNha, PhuongAn, VatLieu } from "@/types";
 
-// Trúc: chỉ số cản âm R dưới đây là số giả định, cần thay bằng số có nguồn
+// Hệ số và giá lấy thẳng từ danh mục của Trúc (sangtaodongnai) để hai bên không lệch nhau.
+// Tất cả là số giả định, chưa phải báo giá hay kết quả đo.
+const r = (id: string): number => {
+  const vl = getMaterialById(id);
+  if (!vl) throw new Error(`Thiếu vật liệu ${id} trong danh mục chung.`);
+  return vl.soundReductionDb;
+};
+
 export const VAT_LIEU: VatLieu[] = [
-  { id: "gach-day", ten: "Tường gạch dày 20 cm", boPhan: "tuong", r: 45 },
-  { id: "gach-mong", ten: "Tường gạch mỏng 10 cm", boPhan: "tuong", r: 40 },
-  { id: "vach-ton", ten: "Vách tôn", boPhan: "tuong", r: 25 },
-  { id: "be-tong", ten: "Mái bê tông", boPhan: "mai", r: 50 },
+  { id: "gach-day", ten: "Tường gạch dày 20 cm", boPhan: "tuong", r: r("wall_brick_200") },
+  { id: "gach-mong", ten: "Tường gạch mỏng 10 cm", boPhan: "tuong", r: r("wall_brick_100") },
+  { id: "vach-ton", ten: "Vách tôn, vách nhẹ", boPhan: "tuong", r: r("wall_light_partition") },
+  { id: "be-tong", ten: "Mái bê tông", boPhan: "mai", r: r("roof_concrete_slab") },
+  // Mái ngói chưa có trong danh mục chung, tạm giả định riêng
   { id: "ngoi", ten: "Mái ngói có trần", boPhan: "mai", r: 35 },
-  { id: "ton", ten: "Mái tôn", boPhan: "mai", r: 25 },
-  { id: "kinh-don", ten: "Kính đơn mỏng", boPhan: "cua-so", r: 25 },
-  { id: "kinh-day", ten: "Kính đơn dày", boPhan: "cua-so", r: 29 },
-  { id: "kinh-hop", ten: "Kính hộp", boPhan: "cua-so", r: 35 },
-  { id: "kin", ten: "Cửa kín, không hở", boPhan: "khe", r: 45 },
-  { id: "ho-it", ten: "Cửa hở ít", boPhan: "khe", r: 0 },
-  { id: "ho-nhieu", ten: "Cửa hở nhiều", boPhan: "khe", r: 0 },
+  { id: "ton", ten: "Mái tôn", boPhan: "mai", r: r("roof_metal_bare") },
+  { id: "kinh-don", ten: "Kính đơn mỏng", boPhan: "cua-so", r: r("window_single_glass") },
+  { id: "kinh-day", ten: "Kính dán, khung có gioăng", boPhan: "cua-so", r: r("window_laminated_sealed") },
+  { id: "kinh-hop", ten: "Kính hộp", boPhan: "cua-so", r: r("window_double_glazed") },
+  { id: "kin", ten: "Cửa kín, không hở", boPhan: "khe", r: r("gap_sealed_strip") },
+  { id: "ho-it", ten: "Cửa hở ít", boPhan: "khe", r: r("gap_open_crack") },
+  { id: "ho-nhieu", ten: "Cửa hở nhiều", boPhan: "khe", r: r("gap_open_crack") },
 ];
 
-// Lấy giá cao nhất trong khoảng tham khảo để không vượt ngân sách
+const viecLam = (id: string, maChung: string, ten: string, boPhan: BoPhan, khoang: string): PhuongAn => {
+  const muc = DEFAULT_UPGRADE_CATALOG.find((m) => m.id === maChung);
+  if (!muc) throw new Error(`Thiếu giải pháp ${maChung} trong danh mục chung.`);
+  return { id, ten, boPhan, khoang, gia: muc.unitCostVnd, theoM2: muc.pricingMode === "per_sqm", rMoi: muc.afterSoundReductionDb };
+};
+
+// Hai việc đầu thuộc kịch bản chuẩn, hai việc sau là phần mở rộng cho tường và mái
 export const PHUONG_AN: PhuongAn[] = [
-  { id: "gioang", ten: "Dán gioăng, bịt khe cửa", boPhan: "khe", gia: 200000, theoM2: false, rMoi: 45 },
-  { id: "kinh-hop", ten: "Thay cửa sổ kính hộp", boPhan: "cua-so", gia: 4000000, theoM2: true, rMoi: 35 },
-  { id: "vach", ten: "Làm vách cách âm", boPhan: "tuong", gia: 950000, theoM2: true, rMoi: 52 },
-  { id: "tran", ten: "Làm trần cách âm", boPhan: "mai", gia: 1200000, theoM2: true, rMoi: 52 },
+  viecLam("gioang", "upg_gap_seal_basic", "Dán gioăng, bịt khe cửa", "khe", "100.000 đến 200.000đ"),
+  viecLam("kinh-hop", "upg_window_double_glazed", "Thay cửa sổ kính hộp", "cua-so", "1,5 đến 4 triệu đồng/m²"),
+  viecLam("vach", "upg_wall_acoustic_lining", "Làm vách cách âm", "tuong", "600.000 đến 950.000đ/m²"),
+  viecLam("tran", "upg_roof_acoustic_ceiling", "Làm trần cách âm", "mai", "800.000 đến 1,2 triệu đồng/m²"),
 ];
 
 export const TEN_BO_PHAN: Record<BoPhan, string> = {
@@ -46,4 +62,11 @@ export const taoPhan = (vatLieuId: string, dienTich: number): PhanNha => {
 export const PHAN_MAC_DINH: Record<LoaiCongTrinh, PhanNha[]> = {
   "nha-o": [taoPhan("gach-day", 10), taoPhan("be-tong", 12), taoPhan("kinh-don", 2), taoPhan("ho-it", 0)],
   "truong-hoc": [taoPhan("gach-day", 24), taoPhan("ngoi", 48), taoPhan("kinh-don", 8), taoPhan("ho-nhieu", 0)],
+};
+
+// Kịch bản chuẩn để đối chiếu: tường 10 m², cửa sổ 2 m², khe 0,01 m², không tính mái
+export const KICH_BAN_CHUAN = {
+  ngoai: 75,
+  nganSach: 5000000,
+  phan: [taoPhan("gach-day", 10), taoPhan("kinh-don", 2), taoPhan("ho-it", 0)],
 };

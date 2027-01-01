@@ -67,7 +67,7 @@ export default function NgoiNha({ nha, ketQua }: { nha: HoSoNha; ketQua: KetQuaN
       <rect x={d.x - 8} y={266} width={d.w + 16} height={10} className={s.nha__them} />
       <rect x={d.x} y={134} width={d.w} height={134} fill={VAN[vl("tuong")]} className={`${s.nha__phan} ${yeu("tuong")}`} />
       <rect x={d.x} y={134} width={d.w} height={12} className={s.nha__bong} />
-      <path d={d.mai} fill={VAN[vl("mai")]} className={`${s.nha__phan} ${yeu("mai")}`} />
+      <path d={d.mai} fill={VAN[vl("mai")] ?? VAN["be-tong"]} className={`${s.nha__phan} ${yeu("mai")}`} />
       {d.cuaSo.map((x) => (
         <g key={x}>
           <rect x={x - 4} y={156} width={56} height={52} className={s.nha__khung} />

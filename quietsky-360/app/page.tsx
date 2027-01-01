@@ -6,13 +6,16 @@ import Anh from "@/components/Anh";
 import BanDo from "@/components/BanDo";
 import CaiDat from "@/components/CaiDat";
 import ChuThich from "@/components/ChuThich";
+import NhanPhatLai from "@/components/NhanPhatLai";
 import ThoiTiet from "@/components/ThoiTiet";
 import ThuocDo from "@/components/ThuocDo";
 import type { TenAnh } from "@/data/anh";
 import { DS_TRAM, timTram } from "@/data/tram";
+import { gioViet } from "@/lib/gio";
+import { useKetNoi } from "@/lib/ket-noi";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import { demTheoGio } from "@/lib/lich-bay";
-import { mucHienTai, TA_MUC, TEN_MUC, xepMuc } from "@/lib/thong-ke";
+import { gonDb, mucHienTai, TA_MUC, TEN_MUC, xepMuc } from "@/lib/thong-ke";
 import { useBayGio } from "@/lib/use-gio";
 import s from "./page.module.scss";
 
@@ -29,8 +32,9 @@ const VIEC: { href: string; ten: string; moTa: string; anh: TenAnh }[] = [
 export default function TrangChu() {
   const bayGio = useBayGio();
   const [chon, setChon] = useKhuVuc();
+  const { matKetNoi } = useKetNoi(bayGio);
   const [tim, setTim] = useState("");
-  const gio = bayGio?.getHours() ?? null;
+  const gio = bayGio ? gioViet(bayGio) : null;
   const tram = timTram(chon);
   const ketQua = tim.trim() ? DS_TRAM.filter((t) => boDau(t.ten).includes(boDau(tim))) : [];
   const db = gio === null ? 0 : mucHienTai(chon, gio);
@@ -68,14 +72,15 @@ export default function TrangChu() {
 
           <div className={s["trang-chu__ket-luan"]} aria-live="polite">
             <h2>{tram.ten}{gio !== null && ` lúc ${gio}h`}</h2>
-            {gio === null ? <p>Đang xem...</p> : tram.trangThai !== "hoat-dong" ? (
+            {gio === null ? <p>Đang xem...</p> : matKetNoi(chon) ? (
               <>
                 <p className={s["trang-chu__cau"]}>Mất kết nối</p>
-                <p>Trạm chưa gửi số đo mới. Bạn vẫn xem được số cũ ở trang Theo dõi.</p>
+                <p>Trạm quá 5 phút chưa gửi số mới. Số cũ là {gonDb(db)} dBA.</p>
               </>
             ) : (
               <>
-                <p className={s["trang-chu__cau"]}>{TA_MUC[muc].cau} <small>{db.toFixed(0)} dBA, {TEN_MUC[muc].toLowerCase()}</small></p>
+                <NhanPhatLai />
+                <p className={s["trang-chu__cau"]}>{TA_MUC[muc].cau} <small>{gonDb(db)} dBA, {TEN_MUC[muc].toLowerCase()}</small></p>
                 <ThuocDo db={db} />
                 <p>
                   {TA_MUC[muc].nhu} {soChuyen > 0 ? `Giờ này có khoảng ${soChuyen} chuyến bay qua.` : "Giờ này không có chuyến bay nào trong lịch."}
@@ -83,17 +88,17 @@ export default function TrangChu() {
               </>
             )}
           </div>
-          <ThoiTiet canhBao="Trời đang mưa gió nên số đo chỉ để tham khảo." />
+          <ThoiTiet canhBao="số đo chỉ để tham khảo." />
         </section>
 
         <div className={s["trang-chu__ban-do"]}>
-          {gio === null ? <div className={s["trang-chu__cho"]}>Đang mở bản đồ...</div> : <BanDo gio={gio} chon={chon} doi={setChon} />}
+          {gio === null ? <div className={s["trang-chu__cho"]}>Đang mở bản đồ...</div> : <BanDo gio={gio} chon={chon} tramMat={DS_TRAM.filter((t) => matKetNoi(t.id)).map((t) => t.id).join(",")} doi={setChon} />}
         </div>
       </div>
       <div className={s["trang-chu__chu-giai"]} data-hien>
         <ChuThich />
         <p>
-          Bấm vào một khu trên bản đồ để xem. Màu do nhóm tự chia, không phải quy chuẩn. Số đo đang mô phỏng,{" "}
+          Bấm vào một khu trên bản đồ để xem số đo và cách giảm ồn. Màu do nhóm tự chia, không phải quy chuẩn. Số đo đang mô phỏng,{" "}
           <Link href="/theo-doi">máy đo QuietBox</Link> sẽ gắn sau vòng sơ khảo.
         </p>
       </div>

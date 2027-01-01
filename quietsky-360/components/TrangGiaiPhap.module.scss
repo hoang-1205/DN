@@ -61,7 +61,7 @@
   }
 
   &__noi-dung {
-    @include desktop { grid-column: 2; grid-row: 1 / span 2; }
+    @include desktop { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
   }
 
   &__cach-biet {
@@ -76,6 +76,14 @@
     li { padding: $k1 0; }
   }
 
+  // Nằm dưới hình nhà cho cột trái khỏi trống
+  &__gia {
+    order: 1;
+    font-size: $co-nho;
+
+    @include desktop { order: 0; align-self: stretch; }
+  }
+
   &__hinh {
     font-size: $co-nho;
     color: $mau-chu-phu;
@@ -88,6 +96,8 @@
     grid-template-columns: minmax(0, 5fr) minmax(0, 2fr);
     gap: $k3;
   }
+
+  &__het-dong { grid-column: 1 / -1; }
 
   &__hai-nha {
     display: grid;

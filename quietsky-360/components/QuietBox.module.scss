@@ -41,4 +41,6 @@
     strong { display: block; font-size: $co-vua; font-weight: 800; }
     strong::before { content: counter(buoc) ". "; }
   }
+
+  &__nut { @include nut-phu; }
 }

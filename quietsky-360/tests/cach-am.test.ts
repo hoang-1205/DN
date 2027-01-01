@@ -23,7 +23,7 @@ test("đúng 4 kết quả trong bảng", () => {
 
 test("ngân sách 0 đồng, thiếu tiền, đủ tiền", () => {
   assert.equal(optimizeBudget(nha, 0).totNhat.phuongAn.length, 0);
-  assert.equal(optimizeBudget(nha, 199999).totNhat.phuongAn.length, 0);
+  assert.equal(optimizeBudget(nha, 149999).totNhat.phuongAn.length, 0);
   assert.deepEqual(optimizeBudget(nha, 500000).totNhat.phuongAn.map((p) => p.id), ["gioang"]);
   for (const tien of [0, 1e6, 8e6, 9e6, 3e7]) assert.ok(optimizeBudget(nha, tien).totNhat.chiPhi <= tien);
 });

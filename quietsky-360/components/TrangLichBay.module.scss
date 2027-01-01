@@ -23,8 +23,10 @@
     &--nhieu { background: rgba($on-cao, 0.13); }
 
     ul { margin: 0; padding: 0; list-style: none; }
-    li { display: flex; justify-content: space-between; padding: $k2 0; border-top: $vien solid rgba($mau-chu, 0.2); }
+    li { display: grid; grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); gap: $k2; padding: $k2 0; border-top: $vien solid rgba($mau-chu, 0.2); }
   }
+
+  &__ghi-chu { margin: $k3 0 0; font-size: $co-nho; }
 
   &__bieu {
     display: grid;

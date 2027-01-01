@@ -15,6 +15,24 @@
     @include tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
+  // Khu, ngày chiếm nửa trái, ô thứ ba chiếm nửa phải, thẳng hàng với hai khung bên dưới
+  &__loc-ba {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $k4 $k5;
+    align-items: start;
+
+    > :nth-child(3) { grid-column: 1 / -1; }
+
+    @include desktop {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      > :nth-child(3) { grid-column: span 2; }
+    }
+  }
+
+  &__nut { @include nut-phu; }
+  &__so-cu { opacity: 0.55; }
+
   &__khung { @include khung; min-width: 0; }
 
   &__luoi { @include luoi-123; }

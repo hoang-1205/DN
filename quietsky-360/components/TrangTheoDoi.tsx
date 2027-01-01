@@ -2,16 +2,22 @@
 
 import { useState } from "react";
 import { timTram } from "@/data/tram";
+import { gioViet, sangOChon, vietNgay } from "@/lib/gio";
+import { useKetNoi } from "@/lib/ket-noi";
 import { useKhuVuc } from "@/lib/khu-vuc";
-import { dinhDangSo, gonNhan, laySoDo, mucHienTai, NGUONG_THEO_DOI, TA_MUC, tinhThongKe, xepMuc } from "@/lib/thong-ke";
+import { NGAY_CUOI, useNgay } from "@/lib/ngay";
+import { dinhDangSo, gonDb, gonNhan, laySoDo, laeqTungGio, NGUONG_THEO_DOI, TA_MUC, tinhThongKe, xepMuc } from "@/lib/thong-ke";
 import { useBayGio } from "@/lib/use-gio";
 import type { KyXem } from "@/types";
 import BieuDoCot from "./BieuDoCot";
 import BieuDoDuong from "./BieuDoDuong";
+import ChonNgay from "./ChonNgay";
 import ChonTram from "./ChonTram";
+import ChuaCoDuLieu from "./ChuaCoDuLieu";
 import ChuThich from "./ChuThich";
 import f from "./Form.module.scss";
 import DauTrang from "./DauTrang";
+import NhanPhatLai from "./NhanPhatLai";
 import QuietBox from "./QuietBox";
 import ThuocDo from "./ThuocDo";
 import s from "./Trang.module.scss";
@@ -20,20 +26,38 @@ const KY: Record<KyXem, string> = { gio: "Trong giờ này", ngay: "Trong 24 gi�
 
 const NUT_KY: Record<KyXem, string> = { gio: "60 phút", ngay: "24 giờ", tuan: "7 ngày", thang: "30 ngày" };
 
-function GioNay({ tramId, luc }: { tramId: string; luc: Date }) {
-  const gio = luc.getHours();
-  const db = mucHienTai(tramId, gio);
+interface GioNayProps {
+  tramId: string;
+  ngay: string;
+  luc: Date;
+  lanCuoi: string | null; // có giá trị khi trạm mất kết nối
+}
+
+function GioNay({ tramId, ngay, luc, lanCuoi }: GioNayProps) {
+  const moc = lanCuoi ? new Date(lanCuoi) : luc;
+  const gio = gioViet(moc);
+  const db = laeqTungGio(tramId, ngay)[gio];
+  if (db === null || db === undefined) {
+    return (
+      <section className={s.trang__khung}>
+        <h2>Lúc {gio}h</h2>
+        <p className={s.trang__cau}>Chưa có dữ liệu</p>
+        <p>Giờ này không có mẫu nào dùng được.</p>
+      </section>
+    );
+  }
   const muc = xepMuc(db);
   return (
     <section className={s.trang__khung}>
-      <h2>Lúc {gio}h</h2>
-      <p className={s["trang__so-lon"]}>{db.toFixed(0)} <small>dBA, {TA_MUC[muc].cau.toLowerCase()}</small></p>
-      <ThuocDo db={db} />
-      <p>{TA_MUC[muc].nhu}</p>
-      <BieuDoDuong ten={`Từ ${gio}h đến ${gio + 1}h, 15 phút đo một lần`} duLieu={laySoDo(tramId, "gio", luc).map((d) => d.laeq)} nguong={NGUONG_THEO_DOI} />
-      <p>
-        {db > NGUONG_THEO_DOI ? "Đang vượt" : "Đang dưới"} mức theo dõi {NGUONG_THEO_DOI} dBA do nhóm đặt.
-      </p>
+      <h2>{lanCuoi ? "Mất kết nối" : `Lúc ${gio}h`}</h2>
+      <NhanPhatLai chu={lanCuoi ? `Số cũ, gửi lần cuối lúc ${sangOChon(moc).slice(11)}` : undefined} />
+      <div className={lanCuoi ? s["trang__so-cu"] : undefined}>
+        <p className={s["trang__so-lon"]}>{gonDb(db)} <small>dBA, {TA_MUC[muc].cau.toLowerCase()}</small></p>
+        <ThuocDo db={db} />
+      </div>
+      <p>{lanCuoi ? "Trạm quá 5 phút chưa gửi số mới, đừng xem số này là mức ồn bây giờ." : TA_MUC[muc].nhu}</p>
+      <BieuDoDuong ten={`Từ ${gio}h đến ${gio + 1}h, 15 phút đo một lần`} duLieu={laySoDo(tramId, "gio", moc, ngay).map((d) => d.laeq)} nguong={NGUONG_THEO_DOI} />
+      <p>{db >= NGUONG_THEO_DOI ? "Đã tới" : "Đang dưới"} mức theo dõi {NGUONG_THEO_DOI} dBA do nhóm đặt.</p>
     </section>
   );
 }
@@ -45,28 +69,23 @@ export default function TrangTheoDoi() {
   const [ky, setKy] = useState<KyXem>("ngay");
   const bayGio = useBayGio();
   const tram = timTram(tramId);
+  const [ngay, setNgay] = useNgay();
+  const { lanCuoi, matKetNoi, thuNgat, noiLai } = useKetNoi(bayGio);
 
   const noiDung = () => {
     if (!bayGio) return <p>Đang tải số liệu...</p>;
-    const ds = laySoDo(tramId, ky, bayGio);
+    const ds = laySoDo(tramId, ky, bayGio, ngay);
+    if (ds.length === 0) return <ChuaCoDuLieu veNgayCuoi={() => setNgay(NGAY_CUOI)} />;
     const tk = tinhThongKe(ds);
-    const lech =
-      tinhThongKe(laySoDo(tramId, "ngay", bayGio)).laeq - tinhThongKe(laySoDo(tramId, "tuan", bayGio)).laeq;
+    const motNgay = laySoDo(tramId, "ngay", bayGio, ngay);
+    const lech = motNgay.length ? tinhThongKe(motNgay).laeq - tinhThongKe(laySoDo(tramId, "tuan", bayGio, ngay)).laeq : 0;
     const soSanh = Math.abs(lech) < 1 ? "Gần như mọi ngày" : lech > 0 ? "Ồn hơn mọi ngày" : "Yên hơn mọi ngày";
     return (
       <>
         <div className={s["trang__hai-cot"]} data-hien="hai-ben">
-          {tram.trangThai === "hoat-dong" ? (
-            <GioNay tramId={tramId} luc={bayGio} />
-          ) : (
-            <section className={s.trang__khung}>
-              <h2>Ngay lúc này</h2>
-              <p className={s.trang__cau}>Mất kết nối</p>
-              <p>Trạm này quá 5 phút chưa gửi số đo. Các số trên trang là số đã lưu.</p>
-            </section>
-          )}
+          <GioNay tramId={tramId} ngay={ngay} luc={bayGio} lanCuoi={matKetNoi(tramId) ? lanCuoi[tramId] : null} />
           <section className={s.trang__khung}>
-            <h2>{KY[ky]} ở {tram.ten}</h2>
+            <h2>{KY[ky]} ở {tram.ten}, {ky === "gio" || ky === "ngay" ? "ngày" : "tính đến"} {vietNgay(ngay)}</h2>
             <ul className={s.trang__ds}>
               <li>Ồn nhất<br /><strong className={s.trang__cau}>{KHOANG[ky]} {gonNhan(tk.onNhat.nhan)}</strong><br />trung bình {tk.onNhat.laeq.toFixed(0)} dBA</li>
               <li>Yên nhất<br /><strong className={s.trang__cau}>{KHOANG[ky]} {gonNhan(tk.yenNhat.nhan)}</strong><br />trung bình {tk.yenNhat.laeq.toFixed(0)} dBA</li>
@@ -77,7 +96,7 @@ export default function TrangTheoDoi() {
         <div className={s.trang__luoi} data-hien>
           <div className={s["trang__o-so"]}><p>Mức trung bình</p><strong>{dinhDangSo(tk.laeq)} dBA</strong><p>còn gọi là LAeq</p></div>
           <div className={s["trang__o-so"]}><p>Mức cao nhất</p><strong>{dinhDangSo(tk.lmax)} dBA</strong><p>{TA_MUC[xepMuc(tk.lmax)].cau.toLowerCase()}</p></div>
-          <div className={s["trang__o-so"]}><p>Số lần quá ồn</p><strong>{tk.soLanVuot} lần</strong><p>mỗi lần đo 15 phút, vượt {NGUONG_THEO_DOI} dBA</p></div>
+          <div className={s["trang__o-so"]}><p>Số lần quá ồn</p><strong>{tk.soLanVuot} lần</strong><p>mỗi lần đo 15 phút, từ {NGUONG_THEO_DOI} dBA trở lên</p></div>
         </div>
         <section className={s.trang__khung}>
           <BieuDoCot
@@ -99,8 +118,9 @@ export default function TrangTheoDoi() {
     <>
       <DauTrang anh="quoc-lo" ten="Giờ nào ồn, giờ nào yên?" moTa="Chọn khu của bạn để biết lúc nào nên cho trẻ học bài, lúc nào nên nghỉ." />
       <div className={s.trang} data-hien>
-        <div className={s.trang__loc}>
+        <div className={s["trang__loc-ba"]}>
           <ChonTram giaTri={tramId} doi={setTramId} />
+          <ChonNgay giaTri={ngay} doi={setNgay} />
           <fieldset className={f.form__chia}>
             <legend>Muốn xem trong</legend>
             <div>
@@ -114,7 +134,7 @@ export default function TrangTheoDoi() {
           </fieldset>
         </div>
         {noiDung()}
-        <QuietBox />
+        <QuietBox ten={tram.ten} mat={matKetNoi(tramId)} doi={() => (matKetNoi(tramId) ? noiLai(tramId) : thuNgat(tramId))} />
       </div>
     </>
   );

@@ -3,12 +3,14 @@
 import type { Circle, Map as BanDoLeaflet, Marker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { DS_TRAM, SAN_BAY } from "@/data/tram";
-import { mucHienTai, xepMuc } from "@/lib/thong-ke";
+import { gonDb, mucHienTai, xepMuc } from "@/lib/thong-ke";
 import s from "./BanDo.module.scss";
+import CuaSoTram from "./CuaSoTram";
 
 interface Props {
   gio: number;
   chon: string;
+  tramMat: string; // mã các trạm mất kết nối, cách nhau dấu phẩy
   doi: (id: string) => void;
 }
 
@@ -16,18 +18,23 @@ interface Props {
 const ANH_NEN = "/ban-do-long-thanh.jpg";
 const VUNG: [[number, number], [number, number]] = [[10.600039, 106.860065], [10.919955, 107.18502]];
 
-export default function BanDo({ gio, chon, doi }: Props) {
+export default function BanDo({ gio, chon, tramMat, doi }: Props) {
   const khung = useRef<HTMLDivElement>(null);
   const banDo = useRef<BanDoLeaflet | null>(null);
   const lop = useRef<Map<string, { vong: Circle; nhan: Marker }>>(new Map());
   const veDau = useRef<() => void>(() => {});
   const [san, setSan] = useState(false);
+  const [dangMo, setDangMo] = useState<string | null>(null);
 
   // Leaflet cần window nên chỉ tải trên trình duyệt
   useEffect(() => {
     let con = true;
     let doiCo: ResizeObserver | null = null;
     const dsLop = lop.current;
+    const bam = (id: string) => {
+      doi(id);
+      setDangMo(id);
+    };
     import("leaflet").then((L) => {
       if (!con || !khung.current) return;
       const map = L.map(khung.current, {
@@ -65,7 +72,7 @@ export default function BanDo({ gio, chon, doi }: Props) {
       }).addTo(map);
       DS_TRAM.forEach((t) => {
         const db = mucHienTai(t.id, gio);
-        const mat = t.trangThai !== "hoat-dong";
+        const mat = tramMat.split(",").includes(t.id);
         const vong = L.circle(t.viTri, {
           radius: 1500,
           className: `vung-on vung-on--${mat ? "mat-ket-noi" : xepMuc(db)}`,
@@ -75,14 +82,14 @@ export default function BanDo({ gio, chon, doi }: Props) {
           alt: t.ten,
           icon: L.divIcon({
             className: "nhan-tram",
-            html: `<b>${mat ? "?" : db.toFixed(0)}</b><span>${t.ten}</span>`,
+            html: `<b>${mat ? "?" : gonDb(db)}</b><span>${t.ten}</span>`,
             iconSize: [48, 48],
             iconAnchor: [24, 15],
           }),
         }).addTo(map);
-        vong.on("click", () => doi(t.id));
-        nhan.on("click", () => doi(t.id));
-        nhan.on("keypress", (e) => e.originalEvent.key === "Enter" && doi(t.id));
+        vong.on("click", () => bam(t.id));
+        nhan.on("click", () => bam(t.id));
+        nhan.on("keypress", (e) => e.originalEvent.key === "Enter" && bam(t.id));
         dsLop.set(t.id, { vong, nhan });
       });
       banDo.current = map;
@@ -96,7 +103,7 @@ export default function BanDo({ gio, chon, doi }: Props) {
       banDo.current = null;
       dsLop.clear();
     };
-  }, [gio, doi]);
+  }, [gio, doi, tramMat]);
 
   useEffect(() => {
     if (!san) return;
@@ -109,8 +116,11 @@ export default function BanDo({ gio, chon, doi }: Props) {
 
   return (
     <div className={s["ban-do"]}>
-      <div ref={khung} className={s["ban-do__khung"]} role="region" aria-label="Bản đồ mức ồn mô phỏng" />
-      <button type="button" className={s["ban-do__ve-dau"]} onClick={() => veDau.current()}>Xem hết các khu</button>
+      <div className={s["ban-do__hop"]}>
+        <div ref={khung} className={s["ban-do__khung"]} role="region" aria-label="Bản đồ mức ồn mô phỏng" />
+        {dangMo !== chon && <button type="button" className={s["ban-do__ve-dau"]} onClick={() => veDau.current()}>Xem hết các khu</button>}
+      </div>
+      {dangMo === chon && <CuaSoTram tramId={dangMo} gio={gio} matKetNoi={tramMat.split(",").includes(dangMo)} dong={() => setDangMo(null)} />}
     </div>
   );
 }

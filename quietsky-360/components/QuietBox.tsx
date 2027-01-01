@@ -1,7 +1,13 @@
 import { BUOC_MAY_DO, SO_MAY_DA_LAP } from "@/data/thiet-bi";
 import s from "./QuietBox.module.scss";
 
-export default function QuietBox() {
+interface Props {
+  ten: string;
+  mat: boolean;
+  doi: () => void;
+}
+
+export default function QuietBox({ ten, mat, doi }: Props) {
   return (
     <section className={s.may} id="may-do">
       <div className={s.may__dau}>
@@ -14,7 +20,8 @@ export default function QuietBox() {
       <ol className={s.may__buoc}>
         {BUOC_MAY_DO.map((b) => <li key={b.ten}><strong>{b.ten}</strong>{b.moTa}</li>)}
       </ol>
-      <p>Quá 5 phút máy không gửi số mới thì web báo &quot;Mất kết nối&quot;.</p>
+      <p>Quá 5 phút máy không gửi số mới thì web báo &quot;Mất kết nối&quot; và làm mờ số cũ.</p>
+      <button type="button" className={s.may__nut} onClick={doi}>{mat ? `Nối lại trạm ${ten}` : `Thử ngắt trạm ${ten}`}</button>
     </section>
   );
 }
