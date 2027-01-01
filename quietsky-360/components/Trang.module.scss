@@ -1,0 +1,104 @@
+@use "../styles" as *;
+
+.trang {
+  @include giua-trang;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $k5;
+  padding-block: $k5;
+
+  &__loc {
+    display: grid;
+    gap: $k4 $k5;
+    align-items: start;
+
+    @include tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  &__khung { @include khung; min-width: 0; }
+
+  &__luoi { @include luoi-123; }
+  &__luoi { @include tablet { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  &__hai-cot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $k5;
+
+    @include desktop { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  &__o-so {
+    padding: $k4;
+    border-top: $vien-day solid $mau-chinh;
+    background: $mau-chinh-nhat;
+
+    p { margin: 0; }
+
+    strong {
+      display: block;
+      font-family: $chu-tieu-de;
+      font-size: $co-lon;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+  }
+
+  &__canh-bao {
+    margin: 0;
+    padding: $k3 $k4;
+    border-radius: $bo-nho;
+    background: $mau-canh-bao-nhat;
+    color: $mau-canh-bao;
+    font-weight: 700;
+  }
+
+  &__so-lon {
+    margin: 0 0 $k2;
+    font-size: $k7;
+    font-weight: 800;
+    line-height: 1;
+
+    small { font-size: $co-vua; font-weight: 700; }
+  }
+
+  &__cau {
+    font-family: $chu-tieu-de;
+    font-size: $co-lon;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  &__cuon { max-height: $cao-bang; overflow: auto; }
+
+  &__bang {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: $k2 $k2 $k2 0;
+      border-bottom: $vien solid $mau-vien;
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th { position: sticky; top: 0; background: $mau-mat; }
+  }
+
+  &__ds {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li { padding: $k3 0; border-bottom: $vien solid $mau-vien; }
+    li:last-child { border: 0; }
+  }
+
+  &__form {
+    @include khung;
+    width: 100%;
+    max-width: $rong-form;
+    margin: 0 auto;
+  }
+}

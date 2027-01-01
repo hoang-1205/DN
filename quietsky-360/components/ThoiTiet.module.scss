@@ -1,0 +1,29 @@
+@use "../styles" as *;
+
+.thoi-tiet {
+  margin: 0;
+  color: $mau-chu;
+
+  &__dong { margin: 0; }
+
+  &__nhan { margin: 0 0 $k1; font-weight: 700; }
+
+  &__khung {
+    display: flex;
+    align-items: center;
+    min-height: $cham-toi-thieu;
+    margin: 0;
+    padding: $k1 $k3;
+    border-radius: $bo-nho;
+    background: $mau-chinh-nhat;
+  }
+
+  &__canh-bao {
+    margin: $k2 0 0;
+    padding: $k2 $k3;
+    border-radius: $bo-nho;
+    background: $mau-canh-bao-nhat;
+    color: $mau-canh-bao;
+    font-weight: 600;
+  }
+}

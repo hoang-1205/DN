@@ -1,0 +1,20 @@
+@use "../styles" as *;
+
+.footer {
+  margin-top: $k6;
+  background: $mau-chu;
+  color: $mau-mat;
+  font-size: $co-nho;
+
+  &__trong {
+    @include giua-trang;
+    padding-block: $k5;
+  }
+
+  p:last-child { margin: 0; }
+}
+
+.footer {
+  a { color: inherit; }
+  summary { min-height: $cham-toi-thieu; padding-block: $k2; cursor: pointer; }
+}

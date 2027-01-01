@@ -1,0 +1,44 @@
+@use "../styles" as *;
+
+.may {
+  padding: $k5 $k4;
+  border-radius: $bo-vua;
+  background: $mau-chinh-nhat;
+
+  @include tablet { padding: $k5; }
+
+  p:last-child { margin: 0; }
+
+  &__dau {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $k1 $k4;
+  }
+
+  &__trang-thai {
+    margin: 0;
+    padding: $k1 $k3;
+    border: $vien solid $mau-chu-phu;
+    border-radius: $bo-nho;
+    background: $mau-mat;
+    font-weight: 700;
+  }
+
+  &__buoc {
+    display: grid;
+    gap: $k4;
+    margin: $k4 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: buoc;
+
+    @include tablet { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @include desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    li { padding-top: $k3; border-top: $vien-day solid $mau-chinh; counter-increment: buoc; }
+    strong { display: block; font-size: $co-vua; font-weight: 800; }
+    strong::before { content: counter(buoc) ". "; }
+  }
+}

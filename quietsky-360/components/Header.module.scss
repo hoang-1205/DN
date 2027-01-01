@@ -1,0 +1,87 @@
+@use "../styles" as *;
+
+.header {
+  background: $mau-mat;
+
+  &__trong {
+    @include giua-trang;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $k1;
+    padding-block: $k2;
+  }
+
+  &__ten {
+    display: inline-flex;
+    align-items: center;
+    min-height: $cham-toi-thieu;
+    color: $mau-chu;
+    font-family: $chu-tieu-de;
+    font-size: $co-vua;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  &__menu {
+    display: none;
+
+    @include tablet {
+      display: flex;
+      order: 1;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    @include desktop {
+      order: 0;
+      width: auto;
+      gap: $k1;
+    }
+  }
+
+  &__link {
+    display: flex;
+    align-items: center;
+    gap: $k1;
+    min-height: $cham-toi-thieu;
+    padding: 0 $k2;
+    border-radius: $bo-nho;
+    color: $mau-chu;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+
+    svg { color: $mau-chinh; }
+    &:hover { background: $mau-chinh-nhat; }
+
+    &--dang-mo,
+    &--dang-mo:hover {
+      background: $mau-nhan;
+      svg { color: $mau-chu; }
+    }
+  }
+
+  &__phai { display: flex; }
+
+  &__nut {
+    display: inline-flex;
+    align-items: center;
+    min-height: $cham-toi-thieu;
+    padding: 0 $k1;
+    border: 0;
+    background: none;
+    white-space: nowrap;
+
+    @include tablet { padding: 0 $k2; }
+    color: $mau-chinh-dam;
+    font: inherit;
+    font-size: $co-nho;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: $k1;
+    cursor: pointer;
+  }
+}

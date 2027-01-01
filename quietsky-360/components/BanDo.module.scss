@@ -1,0 +1,32 @@
+@use "../styles" as *;
+
+.ban-do {
+  position: relative;
+  height: $cao-ban-do;
+  min-height: 100%;
+  border: 2px solid $mau-vien;
+  border-radius: $bo-vua;
+  overflow: hidden;
+  isolation: isolate;
+
+  @include tablet { height: $cao-ban-do-lon; }
+
+  &__khung { position: absolute; inset: 0; z-index: 0; }
+
+  &__ve-dau {
+    position: absolute;
+    bottom: $k3;
+    left: $k3;
+    z-index: 1;
+    min-height: $cham-toi-thieu;
+    padding: 0 $k4;
+    border: 2px solid $mau-vien;
+    border-radius: $bo-tron;
+    background: $mau-mat;
+    color: $mau-chinh-dam;
+    font: inherit;
+    font-size: $co-nho;
+    font-weight: 800;
+    cursor: pointer;
+  }
+}

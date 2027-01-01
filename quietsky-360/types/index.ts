@@ -1,0 +1,149 @@
+export type MucOn = "thap" | "trung-binh" | "cao" | "rat-cao";
+export type TrangThaiTram = "hoat-dong" | "mat-ket-noi" | "bao-tri";
+export type LoaiKhu = "khu-dan-cu" | "truong-hoc";
+export type Nguon = "mo-phong" | "nhap-tay" | "thiet-bi";
+export type KyXem = "gio" | "ngay" | "tuan" | "thang";
+
+export interface TramDo {
+  id: string;
+  ten: string;
+  loai: LoaiKhu;
+  viTri: [number, number];
+  trangThai: TrangThaiTram;
+  nenNgay: number;
+  nenDem: number;
+  mucMayBay: number;
+}
+
+export interface SoDo {
+  nhan: string;
+  laeq: number;
+  lmax: number;
+  soLanVuot: number;
+}
+
+export interface ThongKe {
+  laeq: number;
+  lmax: number;
+  soLanVuot: number;
+  onNhat: SoDo;
+  yenNhat: SoDo;
+}
+
+export interface ChuyenBay {
+  ma: string;
+  hang: string;
+  phut: number;
+  chieu: "cat-canh" | "ha-canh";
+  tramIds: string[];
+}
+
+export type LoaiCongTrinh = "nha-o" | "truong-hoc";
+export type BoPhan = "tuong" | "mai" | "cua-so" | "khe";
+
+export interface VatLieu {
+  id: string;
+  ten: string;
+  boPhan: BoPhan;
+  r: number;
+}
+
+export interface PhanNha {
+  boPhan: BoPhan;
+  vatLieuId: string;
+  dienTich: number;
+  r: number;
+}
+
+export interface HoSoNha {
+  loai: LoaiCongTrinh;
+  mucOnNgoai: number;
+  phan: PhanNha[];
+  nguon: Nguon;
+}
+
+export interface DongGop {
+  boPhan: BoPhan;
+  tyLe: number;
+}
+
+export interface KetQuaNha {
+  rTongHop: number;
+  mucTrongNha: number;
+  dongGop: DongGop[];
+  yeuNhat: BoPhan;
+}
+
+export interface PhuongAn {
+  id: string;
+  ten: string;
+  boPhan: BoPhan;
+  gia: number;
+  theoM2: boolean;
+  rMoi: number;
+}
+
+export interface ToHop {
+  phuongAn: PhuongAn[];
+  chiPhi: number;
+  tienDu: number;
+  tangR: number;
+  sau: KetQuaNha;
+}
+
+export interface KetQuaNganSach {
+  totNhat: ToHop;
+  reHon: ToHop | null;
+  giaiThich: string;
+}
+
+export interface CapMucOn {
+  ngoai: number;
+  trong: number;
+}
+
+export interface KetQuaSoSanh {
+  dTruoc: number;
+  dSau: number;
+  caiThien: number;
+  doLech: number;
+  nguon: Nguon;
+}
+
+export interface ThoiTiet {
+  nhietDo: number;
+  mua: number;
+  gio: number;
+  huongGio: number;
+  luc: string;
+}
+
+export type TaiThoiTiet =
+  | { trangThai: "dang-tai" }
+  | { trangThai: "xong"; duLieu: ThoiTiet }
+  | { trangThai: "loi" };
+
+export type LoaiTaiKhoan = "nguoi-dan" | "truong-hoc" | "quan-ly";
+
+export interface NguoiDung {
+  hoTen: string;
+  email: string;
+  khuVuc: string;
+  loai: LoaiTaiKhoan;
+}
+
+export type KhoChiu = "it" | "vua" | "nhieu";
+
+export interface PhanAnh {
+  id: string;
+  email: string;
+  tramId: string;
+  luc: string;
+  lucGui: string;
+  khoChiu: KhoChiu;
+  noiDung: string;
+  mucOnTram: number | null;
+  coMuaGio: boolean | null;
+}
+
+export type KetQuaGui = { ok: true } | { ok: false; loi: string };
