@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { dangNhap } from "@/lib/auth";
-import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
-import s from "./Trang.module.scss";
+import KhungTaiKhoan from "./KhungTaiKhoan";
 
 export default function TrangDangNhap() {
   const router = useRouter();
@@ -27,13 +26,7 @@ export default function TrangDangNhap() {
   };
 
   return (
-    <>
-      <DauTrang anh="phuoc-binh" ten="Chào bạn quay lại" moTa="Đăng nhập để gửi phản ánh và lưu hồ sơ nhà. Chỉ xem thì không cần." />
-      <div className={s.trang} data-hien>
-    <div className={s.trang__form}>
-      <p className={s["trang__canh-bao"]}>
-        Xem số liệu thì không cần đăng nhập. Nếu bạn nhận được email xác nhận, hãy bấm link trong đó trước.
-      </p>
+    <KhungTaiKhoan ten="Chào bạn quay lại" moTa="Đăng nhập để gửi phản ánh và lưu hồ sơ nhà. Chỉ xem thì không cần.">
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>
           Email
@@ -42,13 +35,12 @@ export default function TrangDangNhap() {
         <label className={f.form__o}>
           Mật khẩu
           <input className={f.form__nhap} type="password" autoComplete="current-password" required value={matKhau} onChange={(e) => setMatKhau(e.target.value)} />
+          <span className={f["form__goi-y"]}>Nếu bạn nhận được email xác nhận, hãy bấm link trong đó trước.</span>
         </label>
         {loi && <p className={f.form__loi} role="alert">{loi}</p>}
         <button type="submit" disabled={busy} className={f.form__nut}>{busy?'Đang đăng nhập…':'Đăng nhập'}</button>
         <p>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></p>
       </form>
-    </div>
-      </div>
-    </>
+    </KhungTaiKhoan>
   );
 }

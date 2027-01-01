@@ -8,9 +8,8 @@ import { dangKy } from "@/lib/auth";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import type { LoaiTaiKhoan } from "@/types";
 import ChonTram from "./ChonTram";
-import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
-import s from "./Trang.module.scss";
+import KhungTaiKhoan from "./KhungTaiKhoan";
 
 export default function TrangDangKy() {
   const router = useRouter();
@@ -35,11 +34,7 @@ export default function TrangDangKy() {
   };
 
   return (
-    <>
-      <DauTrang anh="phuoc-binh" ten="Tạo tài khoản" moTa="Chỉ cần tên, email và khu bạn ở. Không hỏi căn cước, số điện thoại hay địa chỉ nhà." />
-      <div className={s.trang} data-hien>
-    <div className={s.trang__form}>
-      <p className={s["trang__canh-bao"]}>Tài khoản chỉ dùng để lưu nhà và gửi phản ánh.</p>
+    <KhungTaiKhoan ten="Tạo tài khoản" moTa="Chỉ cần tên, email và khu bạn ở. Không hỏi căn cước, số điện thoại hay địa chỉ nhà.">
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>
           Họ tên
@@ -55,22 +50,24 @@ export default function TrangDangKy() {
           <span className={f["form__goi-y"]}>Ít nhất 12 ký tự.</span>
         </label>
         <ChonTram giaTri={khuVuc} doi={setKhuVuc} nhan="Khu vực gần bạn" />
-        <fieldset className={f.form__nhom}>
+        <fieldset className={`${f.form__chia} ${f["form__chia--doi"]}`}>
           <legend>Bạn là</legend>
-          <label className={f.form__chon}>
-            <input type="radio" name="loai" checked={loai === "nguoi-dan"} onChange={() => setLoai("nguoi-dan")} /> Người dân
-          </label>
-          <label className={f.form__chon}>
-            <input type="radio" name="loai" checked={loai === "truong-hoc"} onChange={() => setLoai("truong-hoc")} /> Trường học
-          </label>
+          <div>
+            <label>
+              <input type="radio" name="loai" checked={loai === "nguoi-dan"} onChange={() => setLoai("nguoi-dan")} />
+              Người dân
+            </label>
+            <label>
+              <input type="radio" name="loai" checked={loai === "truong-hoc"} onChange={() => setLoai("truong-hoc")} />
+              Trường học
+            </label>
+          </div>
         </fieldset>
         {loi && <p className={f.form__loi} role="alert">{loi}</p>}
         {thongBao&&<p role="status">{thongBao}</p>}
         <button type="submit" disabled={busy} className={f.form__nut}>{busy?'Đang đăng ký…':'Đăng ký'}</button>
         <p>Đã có tài khoản? <Link href="/dang-nhap">Đăng nhập</Link></p>
       </form>
-    </div>
-      </div>
-    </>
+    </KhungTaiKhoan>
   );
 }

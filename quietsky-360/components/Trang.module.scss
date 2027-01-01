@@ -94,11 +94,4 @@
     li { padding: $k3 0; border-bottom: $vien solid $mau-vien; }
     li:last-child { border: 0; }
   }
-
-  &__form {
-    @include khung;
-    width: 100%;
-    max-width: $rong-form;
-    margin: 0 auto;
-  }
 }
