@@ -27,7 +27,7 @@
         "./src/*"
       ],
       "@quietsky/*": [
-        "./src/core/quietsky/*"
+        "../QuietSky-Truc/src/lib/quietsky/*"
       ],
       "@backend/*": [
         "./src/*"

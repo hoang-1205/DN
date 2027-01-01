@@ -1,11 +1,6 @@
 # Hợp đồng tích hợp v1
 
-> **Cập nhật 01/01/2027:** `D:\DN\Lam\LamVc` đã ghép giao diện của Như, thuật toán của Trúc và backend của Hoàng, lấy từ `quietsky-360`. Những đoạn bên dưới ghi "chờ ghép", "3 khu mẫu" hoặc nhắc `Workspace.tsx`, `supabase-browser.ts` là trạng thái ngày 30/12/2026.
->
-> - Giao diện: `src/app/`, `src/components/`, `src/styles/`; thuật toán và dữ liệu mô phỏng: `src/core/quietsky/`; cầu nối: `src/lib/quietsky-adapter.ts`, `src/lib/cach-am.ts`; API: `src/core/api.mjs`.
-> - Chạy từ `D:\DN\Lam`: `npm --prefix LamVc run build`, rồi `npm --prefix LamVc run start -- --port 3211`.
-> - `scripts/preview.mjs` vẫn là bản xem thử cũ, không có giao diện mới.
-> - Bản trước khi ghép nằm trong `sao-luu-truoc-khi-noi.zip`.
+> **Cập nhật 02/01/2027:** `LamVc` là backend chính; frontend chính là `../quietsky-360`, dùng thẳng mã trong `LamVc/src`. Những đoạn bên dưới ghi "chờ ghép", "3 khu mẫu" hoặc nhắc `Workspace.tsx`, `supabase-browser.ts` là trạng thái ngày 30/12/2026.
 
 ## API
 

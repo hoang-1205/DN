@@ -4,7 +4,7 @@ Web demo tiếng ồn quanh sân bay Long Thành. Số đo, lịch bay, bốn tr
 
 ## Cấu trúc tích hợp
 
-Đây là dự án Next.js độc lập. Giao diện trong `app/`, `components/`, `styles/`; API và hợp đồng dữ liệu trong `backend/`; thuật toán, bộ dữ liệu của Trúc trong `core/quietsky/`. Không cần thư mục `LamVc` hoặc `QuietSky-Truc` bên ngoài khi build và triển khai.
+Đây là frontend chính. Giao diện trong `app/`, `components/`, `styles/`. Backend lấy từ `../LamVc/src/` qua `@backend/*`, thuật toán của Trúc lấy từ `../QuietSky-Truc/src/lib/quietsky/` qua `@quietsky/*` (khai báo trong `tsconfig.json`), nên khi build và triển khai phải có cả hai thư mục. Hai thư mục `backend/` và `core/` ở đây là bản cũ, web không dùng.
 
 ## Chạy và kiểm tra
 
@@ -27,7 +27,7 @@ Tạo một Supabase project; chạy lần lượt `supabase/migrations/001_quie
 
 Đăng ký, đăng nhập, hồ sơ nhà, phản ánh và thống kê phản ánh chỉ hoạt động thật sau khi Supabase đã cấu hình và migration chạy thành công. API `/api/health` chỉ xác nhận biến môi trường tồn tại; `databaseChecked: false` nghĩa là chưa thử kết nối database.
 
-Migration 002 đồng bộ trạm/khu vực và snapshot với bộ mô phỏng ngày 31/12/2026. Khi thay đổi nguồn dữ liệu, dùng `npm run seed:sql` để tạo lại migration từ `core/quietsky/`. Không gán snapshot cũ thành số đo trực tiếp.
+Migration 002 đồng bộ trạm/khu vực và snapshot với bộ mô phỏng ngày 31/12/2026. Khi thay đổi nguồn dữ liệu, dùng `npm run seed:sql` để tạo lại migration từ `../QuietSky-Truc/src/lib/quietsky/`. Không gán snapshot cũ thành số đo trực tiếp.
 
 ## Chỉnh sửa
 
@@ -35,9 +35,9 @@ Migration 002 đồng bộ trạm/khu vực và snapshot với bộ mô phỏng 
 |---|---|
 | Trang chủ, bản đồ | `app/page.tsx`, `components/BanDo.tsx` |
 | Theo dõi, lịch bay | `components/TrangTheoDoi.tsx`, `components/TrangLichBay.tsx` |
-| Giải pháp và kiểm chứng | `components/TrangGiaiPhap.tsx`, `lib/cach-am.ts`, `backend/lib/quietsky-adapter.ts` |
-| Phản ánh, tài khoản | `components/TrangPhanAnh.tsx`, `lib/auth.ts`, `backend/core/api.mjs` |
-| Thuật toán, dữ liệu mô phỏng | `core/quietsky/` |
+| Giải pháp và kiểm chứng | `components/TrangGiaiPhap.tsx`, `lib/cach-am.ts`, `../LamVc/src/lib/quietsky-adapter.ts` |
+| Phản ánh, tài khoản | `components/TrangPhanAnh.tsx`, `lib/auth.ts`, `../LamVc/src/core/api.mjs` |
+| Thuật toán, dữ liệu mô phỏng | `../QuietSky-Truc/src/lib/quietsky/` |
 | Giao diện, hình ảnh | `styles/`, `public/anh/`, `data/anh.ts` |
 
 Hình từ Wikimedia Commons cần giữ mục nguồn ảnh ở chân trang. Bản đồ dùng OpenStreetMap và giữ ghi nguồn trên bản đồ; ảnh nền dự phòng trong `public/ban-do-long-thanh.jpg`.

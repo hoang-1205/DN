@@ -1,9 +1,9 @@
 import type { HomeInput, SolutionEngine, TwinResult, BudgetResult, UpgradeOption } from '../shared/contracts';
-import type { HomeModel, UpgradeOption as CoreUpgrade } from '../core/quietsky/types';
+import type { HomeModel, UpgradeOption as CoreUpgrade } from '../../../QuietSky-Truc/src/lib/quietsky/types';
 
-type CoreTwin = ReturnType<typeof import('../core/quietsky/acoustics').simulateHome>;
-type CoreBudget = ReturnType<typeof import('../core/quietsky/budget').optimizeBudget>;
-type CoreVerify = ReturnType<typeof import('../core/quietsky/verification').verifyImprovement>;
+type CoreTwin = ReturnType<typeof import('../../../QuietSky-Truc/src/lib/quietsky/acoustics').simulateHome>;
+type CoreBudget = ReturnType<typeof import('../../../QuietSky-Truc/src/lib/quietsky/budget').optimizeBudget>;
+type CoreVerify = ReturnType<typeof import('../../../QuietSky-Truc/src/lib/quietsky/verification').verifyImprovement>;
 
 function model(home: HomeInput): HomeModel {
   return {
@@ -61,7 +61,7 @@ function catalog(home: HomeInput, options: UpgradeOption[]): CoreUpgrade[] {
 export function createQuietSkyEngine(core: {
   simulateHome: (home: HomeModel) => CoreTwin;
   optimizeBudget: (home: HomeModel, budget: number, options?: readonly CoreUpgrade[]) => CoreBudget;
-  verifyImprovement: (input: Parameters<typeof import('../core/quietsky/verification').verifyImprovement>[0]) => CoreVerify;
+  verifyImprovement: (input: Parameters<typeof import('../../../QuietSky-Truc/src/lib/quietsky/verification').verifyImprovement>[0]) => CoreVerify;
 }): SolutionEngine {
   return {
     simulateHome(home) { return twin(core.simulateHome(model(home))); },

@@ -20,8 +20,8 @@
     ],
     "paths": {
       "@/*": ["./*"],
-      "@quietsky/*": ["./core/quietsky/*"],
-      "@backend/*": ["./backend/*"]
+      "@quietsky/*": ["../QuietSky-Truc/src/lib/quietsky/*"],
+      "@backend/*": ["../LamVc/src/*"]
     }
   },
   "include": [

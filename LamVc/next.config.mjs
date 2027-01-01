@@ -1,5 +1,6 @@
+import path from 'node:path';
 export default {
-  turbopack: {root: import.meta.dirname},
+  turbopack: {root: path.resolve(import.meta.dirname,'..')},
   poweredByHeader: false,
   async headers() {
     return [{source:'/:path*',headers:[

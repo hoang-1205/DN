@@ -2,7 +2,7 @@ import { getMaterialById } from "@quietsky/data/materials";
 import { DEFAULT_UPGRADE_CATALOG } from "@quietsky/data/upgrades";
 import type { BoPhan, LoaiCongTrinh, PhanNha, PhuongAn, VatLieu } from "@/types";
 
-// Hệ số và giá lấy thẳng từ danh mục của Trúc (sangtaodongnai) để hai bên không lệch nhau.
+// Hệ số và giá lấy thẳng từ danh mục của Trúc (QuietSky-Truc) để hai bên không lệch nhau.
 // Tất cả là số giả định, chưa phải báo giá hay kết quả đo.
 const r = (id: string): number => {
   const vl = getMaterialById(id);

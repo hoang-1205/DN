@@ -2,11 +2,12 @@
   "name": "quietsky-lam",
   "private": true,
   "scripts": {
-    "postinstall": "cd LamVc && npm install",
-    "dev": "npm --prefix LamVc run dev -- --port 3211",
-    "build": "npm --prefix LamVc run build",
-    "start": "npm --prefix LamVc run start -- --port 3211",
-    "test": "npm --prefix LamVc test",
-    "typecheck": "npm --prefix LamVc run typecheck"
+    "postinstall": "cd quietsky-360 && npm install && cd ../LamVc && npm install && cd ../QuietSky-Truc && npm ci",
+    "dev": "npm --prefix quietsky-360 run dev -- --port 3211",
+    "build": "npm --prefix quietsky-360 run build",
+    "start": "npm --prefix quietsky-360 run start -- --port 3211",
+    "test": "npm --prefix quietsky-360 test && npm --prefix LamVc test && npm --prefix QuietSky-Truc test -- --dir tests",
+    "typecheck": "npm --prefix quietsky-360 run typecheck && npm --prefix LamVc run typecheck && npm --prefix QuietSky-Truc run typecheck",
+    "lint": "npm --prefix quietsky-360 run lint"
   }
 }

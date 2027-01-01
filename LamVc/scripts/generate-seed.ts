@@ -1,7 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { SIMULATED_STATIONS } from '../src/core/quietsky/data/stations';
-import { generateSimulatedNoiseReadings } from '../src/core/quietsky/data/noise-readings';
+import { SIMULATED_STATIONS } from '../../QuietSky-Truc/src/lib/quietsky/data/stations';
+import { generateSimulatedNoiseReadings } from '../../QuietSky-Truc/src/lib/quietsky/data/noise-readings';
 
 const quote = (value: string) => `'${value.replaceAll("'", "''")}'`;
 const areas = [
