@@ -8,7 +8,7 @@ import { useKhuVuc } from "@/lib/khu-vuc";
 import { taoKho, useKho } from "@/lib/kho";
 import { guiPhanAnh, usePhanAnhCuaToi, useTongHop } from "@/lib/phan-anh";
 import { coMuaGio } from "@/lib/thoi-tiet";
-import { mucHienTai } from "@/lib/thong-ke";
+
 import { useBayGio, useThoiTiet } from "@/lib/use-gio";
 import type { KhoChiu } from "@/types";
 import {AREA_NAMES} from '@/lib/demo-data';
@@ -67,7 +67,7 @@ export default function TrangPhanAnh() {
       luc: luc.toISOString(),
       khoChiu,
       noiDung: noiDung.trim(),
-      mucOnTram: coSoDo ? Math.round(mucHienTai(tramId, luc.getHours())) : null,
+      mucOnTram: null, attachContext: coSoDo,
       coMuaGio: kemSoDo && gioKhac === null && thoiTiet.trangThai === "xong" ? coMuaGio(thoiTiet.duLieu) : null,
     });
     setDangGui(false);

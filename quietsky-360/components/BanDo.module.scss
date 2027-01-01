@@ -30,3 +30,5 @@
     cursor: pointer;
   }
 }
+
+.ban-do__thong-tin { position:absolute; z-index:2; inset:$k3 $k3 auto; max-height:calc(100% - $k6); overflow:auto; background:$mau-mat; color:$mau-chu; padding:$k4; border:$vien solid $mau-vien; border-radius:$bo-vua; display:grid; gap:$k2; font-size:$co-nho; p{margin:0} button,a{min-height:$cham-toi-thieu;} }

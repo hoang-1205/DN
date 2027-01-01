@@ -112,6 +112,7 @@ export interface KetQuaSoSanh {
 }
 
 export interface ThoiTiet {
+  capNhat:string;
   nhietDo: number;
   mua: number;
   gio: number;
@@ -136,6 +137,7 @@ export interface NguoiDung {
 export type KhoChiu = "it" | "vua" | "nhieu";
 
 export interface PhanAnh {
+  attachContext?:boolean;
   id: string;
   email: string;
   tramId: string;
@@ -152,4 +154,7 @@ export type KetQuaGui = { ok: true; thongBao?:string; choXacNhan?:boolean } | { 
 export interface ApiResult<T> { data:T; error?:{code:string;message:string} }
 export interface ReflectionRow { id:string; area_id:string; occurred_at:string; created_at:string; annoyance:number; content:string; status:string; station_snapshot:{laeq_dba?:number;laeqDba?:number}|null }
 export interface SummaryRow {area_id:string;total:number}
-export interface WeatherRow {temperatureC:number;precipitationMm:number;windKmh:number;windDirectionDeg:number;observedAt:string}
+export interface WeatherRow {temperatureC:number;precipitationMm:number;windKmh:number;windDirectionDeg:number;observedAt:string;fetchedAt:string}
+export interface GioTheoMucOn {gio:number;laeq:number;soChuyen:number}
+export interface BanDoProps {gio:number;chon:string;doi:(id:string)=>void;ngay?:string}
+export type DanhMucGiaiPhap='chuan'|'mo-rong';

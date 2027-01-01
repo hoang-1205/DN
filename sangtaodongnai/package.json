@@ -47,6 +47,7 @@
   "devDependencies": {
     "@types/node": "^22.10.0",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.5"
+    "vite-node": "^6.0.0",
+    "vitest": "^4.1.12"
   }
 }

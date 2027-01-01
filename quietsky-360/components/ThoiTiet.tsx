@@ -26,6 +26,7 @@ export default function ThoiTiet({ canhBao, khung = false }: Props) {
           {co ? <span><strong>{Math.round(co.nhietDo)}°C</strong>, {taMuaGio(co)}</span>
             : tt.trangThai === "loi" ? "Chưa lấy được, tải lại trang sau" : "Đang lấy..."}
         </p>
+        {co&&<p>Nguồn mô hình: <a href="https://open-meteo.com/">Open-Meteo</a>. Cập nhật: {co.capNhat}.</p>}
         {co && coMuaGio(co) && <p className={s["thoi-tiet__canh-bao"]}>{canhBao}</p>}
       </div>
     );
@@ -40,6 +41,7 @@ export default function ThoiTiet({ canhBao, khung = false }: Props) {
       <p className={s["thoi-tiet__dong"]}>
         Long Thành lúc {luc}: <strong>{Math.round(nhietDo)}°C</strong>,{" "}{taMuaGio(tt.duLieu)}
       </p>
+      <p>Nguồn: <a href="https://open-meteo.com/">Open-Meteo</a>. Cập nhật: {tt.duLieu.capNhat}.</p>
       {coMuaGio(tt.duLieu) && <p className={s["thoi-tiet__canh-bao"]}>{canhBao}</p>}
     </div>
   );

@@ -7,7 +7,7 @@ export async function guiPhanAnh(value:Omit<PhanAnh,'id'|'lucGui'>):Promise<KetQ
     const areaId=AREA_BY_STATION[value.tramId];
     if(!areaId)throw new Error('Chọn khu vực hợp lệ.');
     await api('/api/reflections',{method:'POST',body:JSON.stringify({areaId,occurredAt:value.luc,
-      annoyance:{it:1,vua:3,nhieu:5}[value.khoChiu],content:value.noiDung,attachContext:value.mucOnTram!==null})},true);
+      annoyance:{it:1,vua:3,nhieu:5}[value.khoChiu],content:value.noiDung,attachContext:value.attachContext??value.mucOnTram!==null})},true);
     window.dispatchEvent(new Event('quietsky:reflections'));
     return {ok:true};
   }catch(error){return {ok:false,loi:errorMessage(error)};}

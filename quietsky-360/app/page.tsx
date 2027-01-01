@@ -14,6 +14,8 @@ import { useKhuVuc } from "@/lib/khu-vuc";
 import { demTheoGio } from "@/lib/lich-bay";
 import { mucHienTai, TA_MUC, TEN_MUC, xepMuc } from "@/lib/thong-ke";
 import { useBayGio } from "@/lib/use-gio";
+import {gioVietNam} from '@/lib/thoi-gian';
+import {useNgayMoPhong} from '@/lib/use-ngay';
 import s from "./page.module.scss";
 
 const boDau = (chu: string) =>
@@ -30,12 +32,13 @@ export default function TrangChu() {
   const bayGio = useBayGio();
   const [chon, setChon] = useKhuVuc();
   const [tim, setTim] = useState("");
-  const gio = bayGio?.getHours() ?? null;
+  const gio = bayGio?gioVietNam(bayGio).hour:null;
+  const [ngay]=useNgayMoPhong();
   const tram = timTram(chon);
   const ketQua = tim.trim() ? DS_TRAM.filter((t) => boDau(t.ten).includes(boDau(tim))) : [];
-  const db = gio === null ? 0 : mucHienTai(chon, gio);
-  const muc = xepMuc(db);
-  const soChuyen = gio === null ? 0 : demTheoGio(chon)[gio];
+  const db = gio === null ? null : mucHienTai(chon, gio,ngay);
+  const muc = xepMuc(db??0);
+  const soChuyen = gio === null ? 0 : demTheoGio(chon,ngay)[gio];
 
   return (
     <>
@@ -67,11 +70,12 @@ export default function TrangChu() {
           </div>
 
           <div className={s["trang-chu__ket-luan"]} aria-live="polite">
+            <p>Dữ liệu mô phỏng ngày {ngay} · giờ Việt Nam</p>
             <h2>{tram.ten}{gio !== null && ` lúc ${gio}h`}</h2>
-            {gio === null ? <p>Đang xem...</p> : tram.trangThai !== "hoat-dong" ? (
+            {gio === null ? <p>Đang xem...</p> : db === null ? (
               <>
-                <p className={s["trang-chu__cau"]}>Mất kết nối</p>
-                <p>Trạm chưa gửi số đo mới. Bạn vẫn xem được số cũ ở trang Theo dõi.</p>
+                <p className={s["trang-chu__cau"]}>Chưa có dữ liệu</p>
+                <p>Không có mẫu hợp lệ cho giờ và ngày đang chọn.</p>
               </>
             ) : (
               <>
@@ -87,7 +91,7 @@ export default function TrangChu() {
         </section>
 
         <div className={s["trang-chu__ban-do"]}>
-          {gio === null ? <div className={s["trang-chu__cho"]}>Đang mở bản đồ...</div> : <BanDo gio={gio} chon={chon} doi={setChon} />}
+          {gio === null ? <div className={s["trang-chu__cho"]}>Đang mở bản đồ...</div> : <BanDo ngay={ngay} gio={gio} chon={chon} doi={setChon} />}
         </div>
       </div>
       <div className={s["trang-chu__chu-giai"]} data-hien>

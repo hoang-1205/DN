@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { DS_TRAM, timTram } from "@/data/tram";
-import { PHAN_MAC_DINH, taoPhan, TEN_BO_PHAN, VAT_LIEU } from "@/data/vat-lieu";
+import { PHAN_CHUAN, PHUONG_AN, PHUONG_AN_CHUAN, PHAN_MAC_DINH, taoPhan, TEN_BO_PHAN, VAT_LIEU } from "@/data/vat-lieu";
 import { useNguoiDung } from "@/lib/auth";
 import { optimizeBudget, simulateHome, tinhGia } from "@/lib/cach-am";
 import { useKhuVuc } from "@/lib/khu-vuc";
 import { luuNha, useNhaDaLuu } from "@/lib/nha";
 import { dinhDangSo, mucOnNhatNgay } from "@/lib/thong-ke";
-import type { BoPhan, HoSoNha, LoaiCongTrinh, ToHop, Nguon } from "@/types";
+import type { BoPhan, HoSoNha, LoaiCongTrinh, ToHop, Nguon, DanhMucGiaiPhap } from "@/types";
 import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
 import NgoiNha from "./NgoiNha";
@@ -20,7 +20,7 @@ import g from "./TrangGiaiPhap.module.scss";
 
 const BUOC = ["Nhà của bạn", "Chỗ ồn lọt vào", "Việc nên làm", "So trước và sau"];
 const BO_PHAN: BoPhan[] = ["tuong", "mai", "cua-so", "khe"];
-const TIEN_NHANH = [0, 500000, 5000000, 20000000];
+const TIEN_NHANH = [0, 500000, 5000000, 10000000];
 const TU_NHAP = "tu-nhap";
 const tien = (v: number) => `${Math.round(v).toLocaleString("vi-VN")}đ`;
 
@@ -35,10 +35,10 @@ const MEO: Record<LoaiCongTrinh, string[]> = {
   "nha-o": [
     "Đóng cửa phía có máy bay lúc ồn, mở lại sau đó để thoáng.",
     "Chuyển giường, bàn học sang phòng xa đường bay.",
-    "Cho trẻ ngủ trưa, học bài vào giờ ít chuyến (xem trang Lịch bay).",
+    "Cho trẻ ngủ trưa, học bài vào giờ có LAeq thấp (xem trang Lịch bay).",
   ],
   "truong-hoc": [
-    "Xếp giờ kiểm tra vào lúc ít chuyến (xem trang Lịch bay).",
+    "Xếp giờ kiểm tra vào lúc có LAeq thấp (xem trang Lịch bay).",
     "Đổi lớp cần yên tĩnh sang dãy phòng xa đường bay.",
     "Sửa phòng gần đường bay nhất trước, không cần làm cả trường.",
   ],
@@ -49,6 +49,8 @@ export default function TrangGiaiPhap() {
   const {home:daLuu,error:loiTaiNha} = useNhaDaLuu(nguoiDung?.email);
   const [khu, setKhu] = useKhuVuc();
   const dau = useRef<HTMLDivElement>(null);
+  const [danhMuc,setDanhMuc]=useState<DanhMucGiaiPhap>('mo-rong');
+  const [lanReset,setLanReset]=useState(0);
   const [buoc, setBuoc] = useState(0);
   const [loai, setLoai] = useState<LoaiCongTrinh>("nha-o");
   const [phan, setPhan] = useState(PHAN_MAC_DINH["nha-o"]);
@@ -63,14 +65,14 @@ export default function TrangGiaiPhap() {
   const loiNha =
     tuNhap !== null && (tuNhap === "" || !(ngoai >= 30 && ngoai <= 120))
       ? "Mức ồn ngoài nhà cần từ 30 đến 120 dBA."
-      : phan.some((p) => p.boPhan !== "khe" && !(p.dienTich > 0 && p.dienTich <= 1000))
+      : phan.some((p) => !(p.dienTich > 0 && p.dienTich <= 1000))
         ? "Diện tích cần lớn hơn 0 và không quá 1.000 m²."
         : null;
   const loiTien = tienChu === "" || !Number.isFinite(nganSach) || nganSach<0 ? "Ngân sách phải là số từ 0 đồng trở lên." : null;
 
   const nha: HoSoNha = { loai, mucOnNgoai: ngoai, phan, nguon: tuNhap === null ? "mo-phong" : nguonNhap };
   const truoc = loiNha ? null : simulateHome(nha);
-  const kq = loiNha || loiTien ? null : optimizeBudget(nha, nganSach);
+  const kq = loiNha || loiTien ? null : optimizeBudget(nha, nganSach,danhMuc==='chuan'?PHUONG_AN_CHUAN:PHUONG_AN);
   const maiTon = phan.some((p) => p.vatLieuId === "ton");
 
   const sangBuoc = (b: number) => {
@@ -78,7 +80,10 @@ export default function TrangGiaiPhap() {
     setThongBao("");
     dau.current?.scrollIntoView({ block: "start" });
   };
+  const lamLai=()=>{setLoai('nha-o');setPhan(PHAN_MAC_DINH['nha-o']);setTuNhap(null);setNguonNhap('nhap-tay');setKhu(DS_TRAM[0].id);setTienChu('500000');setDanhMuc('mo-rong');setLanReset(v=>v+1);sangBuoc(0);};
+  const doiDanhMuc=(value:DanhMucGiaiPhap)=>{setDanhMuc(value);setLoai('nha-o');setPhan(value==='chuan'?PHAN_CHUAN:PHAN_MAC_DINH['nha-o']);setTuNhap(value==='chuan'?'75':null);setNguonNhap('mo-phong');setTienChu(value==='chuan'?'5000000':'500000');setLanReset(v=>v+1);sangBuoc(0);};
   const doiLoai = (l: LoaiCongTrinh) => {
+    setDanhMuc("mo-rong");
     setLoai(l);
     setPhan(PHAN_MAC_DINH[l]);
   };
@@ -87,6 +92,7 @@ export default function TrangGiaiPhap() {
   const doiDienTich = (b: BoPhan, v: number) =>
     setPhan(phan.map((p) => (p.boPhan === b ? { ...p, dienTich: v } : p)));
   const moNhaCu = (cu: HoSoNha) => {
+    setDanhMuc("mo-rong");
     setLoai(cu.loai);
     setPhan(cu.phan);
     setTuNhap(String(cu.mucOnNgoai));
@@ -130,6 +136,7 @@ export default function TrangGiaiPhap() {
                 {VAT_LIEU.filter((v) => v.boPhan === b).map((v) => <option key={v.id} value={v.id}>{v.ten}</option>)}
               </select>
             </label>
+            {b==='khe'&&<p>Diện tích khe giả định: {p.dienTich.toLocaleString('vi-VN')} m²; R = {p.r} dB. Cửa hở nhiều: 0,03 m²; các lựa chọn khác: 0,01 m².</p>}
             {b !== "khe" && (
               <label className={f.form__o}>
                 Số m²
@@ -227,6 +234,11 @@ export default function TrangGiaiPhap() {
     <>
       <DauTrang anh="nha-dan" ten="Nên sửa chỗ nào trước?" moTa="Trả lời vài câu về căn nhà, web chỉ chỗ tiếng ồn lọt vào và việc nên làm theo số tiền bạn có." />
       <div className={s.trang} ref={dau} data-hien>
+        <label className={f.form__o}>Kịch bản và danh mục
+          <select className={f.form__nhap} value={danhMuc} onChange={e=>doiDanhMuc(e.target.value as DanhMucGiaiPhap)}>
+            <option value="mo-rong">Nhà tùy chỉnh · danh mục mở rộng</option><option value="chuan">Kịch bản chuẩn · khe hở và kính hộp</option>
+          </select></label>
+        <p>{danhMuc==='chuan'?'Mẫu chuẩn: tường 10 m² (R45), cửa sổ 2 m² (R25), khe 0,01 m² (R0), ngoài nhà 75 dBA. Bịt khe 150.000đ, kính hộp 1.750.000đ/m². Thay thông số sẽ thay kết quả.':'Danh mục mở rộng thêm vách và trần; mái ngói R35 là giả định bổ sung của giao diện.'} Các giá và hệ số chỉ để mô phỏng, không phải báo giá hoặc đo kiểm.</p>
         <ol className={g["giai-phap__buoc"]}>
           {BUOC.map((ten, i) => (
             <li key={ten}>
@@ -268,13 +280,13 @@ export default function TrangGiaiPhap() {
                 <li><strong>Không bịt</strong> lối thoát hiểm, lỗ thông gió, lỗ thoát khí của bếp gas hoặc máy nước nóng gas.</li>
                 {maiTon && <li>Mái tôn ồn hơn khi mưa, nên ưu tiên làm trần hoặc lót lớp cách âm dưới mái.</li>}
                 <li>Rèm dày chỉ hỗ trợ thêm một chút, không thay được việc bịt khe.</li>
-                <li>Giá là mức cao nhất trong khoảng tham khảo, hãy hỏi cửa hàng gần nhà.</li>
+                <li>Giá và hệ số R là giả định từ danh mục chung của nhóm, cần hỏi báo giá và khảo sát thực tế.</li>
               </ul>
             </section>
           </div>
         )}
         {buoc === 3 && truoc && (kq ? (
-          <QuietVerify key={`${ngoai}-${truoc.mucTrongNha.toFixed(1)}-${kq.totNhat.tangR.toFixed(1)}`}
+          <QuietVerify key={JSON.stringify({nha,nganSach,danhMuc,lanReset})}
             ngoai={ngoai} trong={truoc.mucTrongNha} duTinh={kq.totNhat.tangR} />
         ) : <p className={s["trang__canh-bao"]}>Bạn quay lại bước 3 nhập số tiền trước nhé.</p>)}
 
@@ -282,7 +294,7 @@ export default function TrangGiaiPhap() {
           {buoc > 0 ? <button type="button" className={f["form__nut-phu"]} onClick={() => sangBuoc(buoc - 1)}>Quay lại</button> : <span />}
           {buoc < 3
             ? <button type="button" className={f.form__nut} disabled={!!loiNha} onClick={() => sangBuoc(buoc + 1)}>Tiếp: {BUOC[buoc + 1].toLowerCase()}</button>
-            : <button type="button" className={f.form__nut} onClick={() => sangBuoc(0)}>Làm lại từ đầu</button>}
+            : <button type="button" className={f.form__nut} onClick={lamLai}>Làm lại từ đầu</button>}
         </div>
       </div>
     </>
