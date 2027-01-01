@@ -39,7 +39,7 @@ export default function TrangDangKy() {
       <DauTrang anh="phuoc-binh" ten="Tạo tài khoản" moTa="Chỉ cần tên, email và khu bạn ở. Không hỏi căn cước, số điện thoại hay địa chỉ nhà." />
       <div className={s.trang} data-hien>
     <div className={s.trang__form}>
-      <p className={s["trang__canh-bao"]}>Xác nhận email sau khi đăng ký. Tài khoản chỉ dùng để lưu hồ sơ và gửi phản ánh.</p>
+      <p className={s["trang__canh-bao"]}>Tài khoản chỉ dùng để lưu nhà và gửi phản ánh.</p>
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>
           Họ tên

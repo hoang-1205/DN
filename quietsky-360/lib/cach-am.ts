@@ -1,4 +1,4 @@
-import {PHUONG_AN} from '@/data/vat-lieu';
+import {PHUONG_AN,TEN_BO_PHAN} from '@/data/vat-lieu';
 import {simulateHome as coreSimulate} from '@quietsky/acoustics';
 import {optimizeBudget as coreBudget} from '@quietsky/budget';
 import {verifyImprovement} from '@quietsky/verification';
@@ -21,6 +21,17 @@ export function suaNha(home:HoSoNha,options:PhuongAn[]):HoSoNha {
     return option?{...p,r:Math.max(p.r,option.rMoi)}:{...p};
   })};
 }
+// Lời giải thích ngắn cho người dân, số liệu và cảnh báo đã có sẵn trên trang
+function taGon(home:HoSoNha,result:BudgetResult,chon:PhuongAn[],coThe:PhuongAn[]):string {
+  const yeu=viewTwin(result.before).yeuNhat;
+  const suaChoYeu=coThe.find(o=>o.boPhan===yeu);
+  if(!chon.length){
+    const conSuaDuoc=coThe.some(o=>home.phan.some(p=>p.boPhan===o.boPhan&&p.r<o.rMoi));
+    return conSuaDuoc?'Số tiền này chưa đủ để sửa. Hãy thử các cách không tốn tiền bên dưới.':'Các bộ phận đã cản âm tốt, chưa cần sửa thêm.';
+  }
+  if(suaChoYeu&&!chon.includes(suaChoYeu))return `Chỗ lọt ồn nhiều nhất là ${TEN_BO_PHAN[yeu].toLowerCase()}, nhưng sửa chỗ đó cần khoảng ${Math.round(tinhGia(suaChoYeu,home)).toLocaleString('vi-VN')}đ. Với số tiền này, bạn làm trước:`;
+  return 'Với số tiền này, bạn nên làm theo thứ tự:';
+}
 export function optimizeBudget(home:HoSoNha,budget:number,options:PhuongAn[]=PHUONG_AN):KetQuaNganSach {
   const available=options.filter(o=>home.phan.some(p=>p.boPhan===o.boPhan));
   const result=engine.optimizeBudget(toStoredHome(home),budget,available.map(o=>({
@@ -32,7 +43,7 @@ export function optimizeBudget(home:HoSoNha,budget:number,options:PhuongAn[]=PHU
     chiPhi:r.costVnd,tienDu:r.remainingVnd,tangR:r.improvementDb,sau:viewTwin(r.after)
   });
   const cheaper=result.alternatives?.find(r=>r.costVnd<result.costVnd&&r.costVnd>0);
-  return {totNhat:view(result),reHon:cheaper?view(cheaper):null,giaiThich:result.explanation.join(' ')};
+  return {totNhat:view(result),reHon:cheaper?view(cheaper):null,giaiThich:taGon(home,result,view(result).phuongAn,available)};
 }
 export function compareVerification(before:CapMucOn,after:CapMucOn,expected:number,source:Nguon):KetQuaSoSanh {
   if(source==='thiet-bi')throw new Error('Chưa hỗ trợ nhập dữ liệu thiết bị.');

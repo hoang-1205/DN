@@ -21,7 +21,7 @@ const boDau = (chu: string) =>
 
 const VIEC: { href: string; ten: string; moTa: string; anh: TenAnh }[] = [
   { href: "/theo-doi", ten: "Xem giờ nào ồn, giờ nào yên", moTa: "Số đo trong ngày, tuần và tháng.", anh: "quoc-lo" },
-  { href: "/lich-bay", ten: "Xem mấy giờ có máy bay", moTa: "Lịch bay trong kịch bản mô phỏng.", anh: "tan-son-nhat" },
+  { href: "/lich-bay", ten: "Xem mấy giờ có máy bay", moTa: "Chuyến sắp bay qua khu của bạn.", anh: "tan-son-nhat" },
   { href: "/giai-phap", ten: "Tìm cách cho nhà bớt ồn", moTa: "Có 500 nghìn thì nên sửa chỗ nào trước?", anh: "nha-dan" },
   { href: "/phan-anh", ten: "Gửi phản ánh tiếng ồn", moTa: "Không cần ghi tên hay địa chỉ nhà.", anh: "duong-lang" },
 ];
@@ -35,6 +35,7 @@ export default function TrangChu() {
   const ketQua = tim.trim() ? DS_TRAM.filter((t) => boDau(t.ten).includes(boDau(tim))) : [];
   const db = gio === null ? 0 : mucHienTai(chon, gio);
   const muc = xepMuc(db);
+  const soChuyen = gio === null ? 0 : demTheoGio(chon)[gio];
 
   return (
     <>
@@ -66,7 +67,7 @@ export default function TrangChu() {
           </div>
 
           <div className={s["trang-chu__ket-luan"]} aria-live="polite">
-            <h2>{tram.ten} · mẫu 31/12/2026</h2>
+            <h2>{tram.ten}{gio !== null && ` lúc ${gio}h`}</h2>
             {gio === null ? <p>Đang xem...</p> : tram.trangThai !== "hoat-dong" ? (
               <>
                 <p className={s["trang-chu__cau"]}>Mất kết nối</p>
@@ -77,8 +78,7 @@ export default function TrangChu() {
                 <p className={s["trang-chu__cau"]}>{TA_MUC[muc].cau} <small>{db.toFixed(0)} dBA, {TEN_MUC[muc].toLowerCase()}</small></p>
                 <ThuocDo db={db} />
                 <p>
-                  {TA_MUC[muc].nhu} Giờ mẫu {gio}:00 ngày 31/12/2026,
-                  giờ này có khoảng {demTheoGio(chon)[gio]} chuyến bay qua.
+                  {TA_MUC[muc].nhu} {soChuyen > 0 ? `Giờ này có khoảng ${soChuyen} chuyến bay qua.` : "Giờ này không có chuyến bay nào trong lịch."}
                 </p>
               </>
             )}

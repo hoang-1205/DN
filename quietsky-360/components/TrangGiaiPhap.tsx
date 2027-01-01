@@ -265,7 +265,7 @@ export default function TrangGiaiPhap() {
             <section className={g["giai-phap__nho"]}>
               <h2>Nhớ giữ an toàn</h2>
               <ul>
-                <li><strong>Không bịt</strong> lỗ thông gió, lỗ thoát khí của bếp gas hoặc máy nước nóng gas.</li>
+                <li><strong>Không bịt</strong> lối thoát hiểm, lỗ thông gió, lỗ thoát khí của bếp gas hoặc máy nước nóng gas.</li>
                 {maiTon && <li>Mái tôn ồn hơn khi mưa, nên ưu tiên làm trần hoặc lót lớp cách âm dưới mái.</li>}
                 <li>Rèm dày chỉ hỗ trợ thêm một chút, không thay được việc bịt khe.</li>
                 <li>Giá là mức cao nhất trong khoảng tham khảo, hãy hỏi cửa hàng gần nhà.</li>

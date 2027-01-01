@@ -46,6 +46,38 @@
     &--nhieu { fill: $on-rat-cao; }
   }
 
+  &__duong-di {
+    flex: 1;
+    display: grid;
+    gap: $k4;
+    align-content: space-evenly;
+    margin: 0 0 $k4;
+    padding: 0;
+    list-style: none;
+    counter-reset: buoc;
+
+    li {
+      position: relative;
+      padding-left: calc($k6 + $k3);
+      counter-increment: buoc;
+    }
+
+    li::before {
+      content: counter(buoc);
+      position: absolute;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: $k6;
+      height: $k6;
+      border-radius: 50%;
+      background: $mau-nhan;
+      font-weight: 800;
+    }
+
+    strong { display: block; }
+  }
+
   &__khu {
     display: grid;
     gap: $k3;

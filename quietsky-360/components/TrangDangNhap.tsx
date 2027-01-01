@@ -32,7 +32,7 @@ export default function TrangDangNhap() {
       <div className={s.trang} data-hien>
     <div className={s.trang__form}>
       <p className={s["trang__canh-bao"]}>
-        Đăng nhập bằng tài khoản đã xác nhận email. Nếu dịch vụ chưa được cấu hình, bạn vẫn xem được các trang mô phỏng.
+        Xem số liệu thì không cần đăng nhập. Nếu bạn nhận được email xác nhận, hãy bấm link trong đó trước.
       </p>
       <form className={f.form} onSubmit={gui}>
         <label className={f.form__o}>

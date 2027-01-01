@@ -11,10 +11,16 @@ export function trungBinhNangLuong(values:number[],durations:number[]=values.map
   if(result===null)throw new Error('Chưa có dữ liệu hợp lệ.');
   return result;
 }
+const gioViet=(luc:Date)=>luc.toLocaleTimeString('en-GB',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit'}).slice(0,3);
+// 17:00 thành 17h, 12-31 thành 31/12
+export function gonNhan(nhan:string):string {
+  if(nhan.endsWith(':00'))return Number(nhan.slice(0,2))+'h';
+  return nhan.includes('-')?nhan.split('-').reverse().join('/'):nhan;
+}
 export function laySoDo(stationId:string,period:KyXem,luc:Date):SoDo[] {
-  void luc; // All labels refer to the explicit demo date, never shift old readings to today.
+  // Lấy đúng giờ đang xem (giờ Việt Nam) trong bộ số mô phỏng ngày 31/12/2026
   const readings=DEMO_READINGS.filter(r=>r.stationId===stationId);
-  if(period==='gio')return readings.filter(r=>r.timestamp.startsWith(DEMO_DATE+'T23:')&&r.qualityFlag==='valid')
+  if(period==='gio')return readings.filter(r=>r.timestamp.startsWith(DEMO_DATE+'T'+gioViet(luc))&&r.qualityFlag==='valid')
     .map(r=>({nhan:r.timestamp.slice(11,16),laeq:r.laeqDb,lmax:r.lmaxDb,soLanVuot:r.laeqDb>NGUONG_THEO_DOI?1:0,durationSeconds:r.durationSeconds}));
   if(period==='ngay')return getHourlyStatistics(readings.filter(r=>r.timestamp.startsWith(DEMO_DATE)))
     .filter(r=>r.laeqDb!==null&&r.lmaxDb!==null)

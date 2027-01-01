@@ -119,7 +119,7 @@ export default function TrangPhanAnh() {
               </label>
               <label className={f.form__chon}>
                 <input type="checkbox" checked={kemSoDo} onChange={(e) => setKemSoDo(e.target.checked)} />
-                Kèm snapshot trạm đại diện khu vực từ máy chủ (mô phỏng, có thời điểm gốc)
+                Gửi kèm số đo của trạm trong khu (số mô phỏng)
               </label>
               {nguoiDung ? (
                 <button type="submit" className={f.form__nut} disabled={dangGui}>Gửi phản ánh</button>
@@ -134,18 +134,25 @@ export default function TrangPhanAnh() {
           </section>
           <section className={`${s.trang__khung} ${p["phan-anh__cot"]}`}>
             <h2>Khu nào phản ánh nhiều?</h2>
-            {taiTongHop&&<p>Đang tải…</p>}
-            {loiTongHop&&<p role="alert" className={f.form__loi}>{loiTongHop}</p>}
-            {!taiTongHop&&!loiTongHop&&!tongHop.length&&<p>Chưa có tổng hợp đủ điều kiện.</p>}
-            <ul className={p["phan-anh__khu"]}>
+            {taiTongHop && <p>Đang tải...</p>}
+            {loiTongHop && <p role="alert">Chưa tải được số phản ánh. Bạn thử lại sau nhé.</p>}
+            {!taiTongHop && !loiTongHop && !tongHop.length && <p>Chưa có khu nào đủ 3 người gửi. Bạn có thể là người đầu tiên.</p>}
+            {!taiTongHop && !tongHop.length && (
+              <ol className={p["phan-anh__duong-di"]}>
+                <li><strong>Bạn gửi phản ánh</strong>Chọn khu, lúc nào ồn và kể vài dòng. Mỗi ngày gửi được 5 lần.</li>
+                <li><strong>Nhóm đọc và duyệt</strong>Bỏ tin giả, tin trùng. Bạn xem được tin của mình đã duyệt hay chưa.</li>
+                <li><strong>Số phản ánh hiện ở đây</strong>Khi một khu có từ 3 người gửi. Không hiện tên hay nội dung bạn viết.</li>
+              </ol>
+            )}
+            {tongHop.length > 0 && <ul className={p["phan-anh__khu"]}>
               {tongHop.map((t) => (
                 <li key={t.tramId}>
                   <span>{t.ten}</span><strong>{t.so}</strong>
                   <svg aria-hidden="true"><rect width={`${(t.so / nhieuNhat) * 100}%`} height="100%" /></svg>
                 </li>
               ))}
-            </ul>
-            <p>Chỉ tổng hợp phản ánh đã duyệt khi có ít nhất 3 người gửi trong khu. Cảm nhận chủ quan tách riêng số đo của trạm.</p>
+            </ul>}
+            <p>Đây là cảm nhận của người dân, để riêng với số đo của trạm.</p>
           </section>
         </div>
         {nguoiDung && (
@@ -156,8 +163,8 @@ export default function TrangPhanAnh() {
               <ul className={s.trang__ds}>
                 {cuaToi.map((x) => (
                   <li key={x.id}>
-                    <strong>{AREA_NAMES[x.area_id]??x.area_id}</strong>, {new Date(x.occurred_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}. Mức khó chịu {x.annoyance}/5.
-                    <br />{x.status==='pending'?'Chờ duyệt':x.status==='approved'?'Đã duyệt':'Không được duyệt'} · {x.content}
+                    <strong>{AREA_NAMES[x.area_id]??x.area_id}</strong>, {new Date(x.occurred_at).toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })}. {x.annoyance >= 4 ? KHO_CHIU.nhieu.ten : x.annoyance >= 2 ? KHO_CHIU.vua.ten : KHO_CHIU.it.ten}.
+                    <br />{x.status==='pending'?'Chờ duyệt':x.status==='approved'?'Đã duyệt':'Không được duyệt'}: {x.content}
                   </li>
                 ))}
               </ul>

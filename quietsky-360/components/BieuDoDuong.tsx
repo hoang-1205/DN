@@ -17,10 +17,8 @@ const TRAI = 36;
 export default function BieuDoDuong({ ten, duLieu, nguong }: Props) {
   const { ref, rong } = useRong();
   const y = (v: number) => 8 + (CAO - 16) * (1 - (Math.min(DEN, Math.max(TU, v)) - TU) / (DEN - TU));
-  const x = (i: number) => TRAI + ((rong - TRAI - 8) * i) / 39;
-  const lech = 40 - duLieu.length;
-  const diem = duLieu.map((v, i) => `${x(i + lech)},${y(v)}`).join(" ");
-  const cuoi = duLieu[duLieu.length - 1];
+  const x = (i: number) => TRAI + 8 + ((rong - TRAI - 16) * i) / Math.max(1, duLieu.length - 1);
+  const diem = duLieu.map((v, i) => `${x(i)},${y(v)}`).join(" ");
 
   return (
     <figure className={s["bieu-do"]}>
@@ -35,7 +33,7 @@ export default function BieuDoDuong({ ten, duLieu, nguong }: Props) {
           ))}
           <line x1={TRAI} x2={rong} y1={y(nguong)} y2={y(nguong)} className={s["bieu-do__nguong"]} />
           <polyline points={diem} className={s["bieu-do__duong"]} />
-          {cuoi !== undefined && <circle cx={x(39)} cy={y(cuoi)} r={5} className={s["bieu-do__diem"]} />}
+          {duLieu.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={5} className={s["bieu-do__diem"]} />)}
         </svg>
       </div>
     </figure>

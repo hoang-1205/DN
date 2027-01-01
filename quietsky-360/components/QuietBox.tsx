@@ -14,7 +14,7 @@ export default function QuietBox() {
       <ol className={s.may__buoc}>
         {BUOC_MAY_DO.map((b) => <li key={b.ten}><strong>{b.ten}</strong>{b.moTa}</li>)}
       </ol>
-      <p>Quá 5 phút máy không gửi số mới thì web báo &quot;Mất kết nối&quot;, như Trường học mẫu B đang minh họa.</p>
+      <p>Quá 5 phút máy không gửi số mới thì web báo &quot;Mất kết nối&quot;.</p>
     </section>
   );
 }

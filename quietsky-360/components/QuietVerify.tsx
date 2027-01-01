@@ -46,7 +46,7 @@ export default function QuietVerify({ ngoai, trong, duTinh }: Props) {
     <section className={s.trang__khung}>
       <h2>Sửa xong có đỡ ồn thật không?</h2>
       <p>Đo tiếng ồn trong và ngoài nhà, trước và sau khi sửa, rồi so với nhau. Bên dưới là ví dụ mẫu, <strong>chưa phải kết quả đo thật</strong>.</p>
-      <p>{daSua?'Số nhập tay, chưa xác minh phép đo.':'Kịch bản minh họa độc lập: giả sử đạt 80% dự tính, không phải kết quả thực tế.'}</p>
+      <p>{daSua?'Đang dùng số bạn tự nhập.':'Ví dụ này giả sử sửa xong đạt được 80% so với dự tính.'}</p>
       <div className={s["trang__hai-cot"]}>
         <div>
           {kq && (
