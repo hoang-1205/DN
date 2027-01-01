@@ -1,0 +1,128 @@
+@use "../styles" as *;
+
+.form {
+  display: grid;
+  gap: $k4;
+
+  &__o {
+    display: grid;
+    align-content: end;
+    gap: $k1;
+    font-weight: 700;
+  }
+
+  &__nhap {
+    @include o-nhap;
+    font-weight: 400;
+  }
+
+  &__goi-y {
+    margin: 0;
+    color: $mau-chu-phu;
+    font-size: $co-nho;
+    font-weight: 400;
+  }
+
+  &__nut { @include nut; }
+  &__nut-phu { @include nut-phu; }
+
+  &__loi {
+    margin: 0;
+    color: $mau-loi;
+    font-weight: 700;
+  }
+
+  &__xong {
+    margin: 0;
+    padding: $k3;
+    border-radius: $bo-nho;
+    background: $mau-chinh-nhat;
+  }
+
+  &__nhom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $k2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      padding: 0 0 $k1;
+      font-weight: 700;
+    }
+  }
+
+  // Các lựa chọn chia đều trong một khung, cao bằng ô chọn bên cạnh
+  &__chia {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      padding: 0 0 $k1;
+      font-weight: 700;
+    }
+
+    > div {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      min-height: $cham-toi-thieu;
+      overflow: hidden;
+      border: 2px solid $mau-chu-phu;
+      border-radius: $bo-nho;
+    }
+
+    label {
+      position: relative;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+
+      & + label { border-left: $vien solid $mau-vien; }
+
+      &:has(input:checked) {
+        background: $mau-chinh;
+        color: $mau-mat;
+        font-weight: 700;
+      }
+
+      &:has(input:focus-visible) {
+        outline: $vien-day solid $mau-nhan;
+        outline-offset: -$vien-day;
+      }
+    }
+
+    input {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+
+  &__chia--doi > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  &__chon {
+    display: inline-flex;
+    align-items: center;
+    gap: $k2;
+    min-height: $cham-toi-thieu;
+    padding: $k1 $k4;
+    border: 2px solid $mau-vien;
+    border-radius: $bo-nho;
+    background: $mau-mat;
+    cursor: pointer;
+
+    &:has(input:checked) {
+      border-color: $mau-chinh;
+      background: $mau-chinh-nhat;
+      font-weight: 700;
+    }
+
+    input { accent-color: $mau-chinh; }
+  }
+}

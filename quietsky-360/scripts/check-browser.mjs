@@ -1,7 +1,7 @@
-import {chromium} from '../../LamVc/node_modules/playwright/index.mjs';
+import {chromium} from 'playwright';
 import {mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const output=process.env.BROWSER_OUTPUT||'D:/DN/artifacts/develop';
+const output=process.env.BROWSER_OUTPUT||'artifacts/browser';
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:3100';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});

@@ -1,0 +1,56 @@
+@use "../styles" as *;
+
+.tai-khoan {
+  @include giua-trang;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block: $k5;
+
+  @include tablet {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: $cao-tai-khoan;
+  }
+
+  &__anh {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: $cao-canh;
+    overflow: hidden;
+    border-radius: $bo-vua $bo-vua 0 0;
+
+    @include tablet { border-radius: $bo-vua 0 0 $bo-vua; }
+  }
+
+  &__chu {
+    position: relative;
+    width: 100%;
+    padding: $k7 $k4 $k4;
+    background: linear-gradient(transparent, rgba($mau-chu, 0.88) 55%);
+    color: $mau-mat;
+
+    @include tablet { padding: $k7 $k6 $k6; }
+
+    h1 { @include tieu-de-trang; }
+    p { margin: 0; text-wrap: pretty; }
+  }
+
+  &__mau {
+    display: grid;
+    align-content: center;
+    padding: $k5 $k4;
+    border: $vien solid $mau-vien;
+    border-top: 0;
+    border-radius: 0 0 $bo-vua $bo-vua;
+    background: $mau-mat;
+
+    @include tablet {
+      padding: $k5;
+      border-top: $vien solid $mau-vien;
+      border-left: 0;
+      border-radius: 0 $bo-vua $bo-vua 0;
+    }
+
+    @include desktop { padding: $k6; }
+  }
+}

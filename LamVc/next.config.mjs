@@ -1,4 +1,5 @@
 export default {
+  turbopack: {root: import.meta.dirname},
   poweredByHeader: false,
   async headers() {
     return [{source:'/:path*',headers:[

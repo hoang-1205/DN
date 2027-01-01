@@ -1,6 +1,6 @@
-import {handleApi} from '@/core/api.mjs';
-export const runtime='nodejs';
-export const dynamic='force-dynamic';
-export async function GET(request:Request){return handleApi(request);}
-export async function POST(request:Request){return handleApi(request);}
-export async function DELETE(request:Request){return handleApi(request);}
+import {handleApi} from '@backend/core/api.mjs';
+import {stationRows} from '@/lib/demo-data';
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+const handle = (request:Request) => handleApi(request,{stations:stationRows});
+export {handle as GET, handle as POST, handle as DELETE, handle as PUT, handle as PATCH};

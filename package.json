@@ -1,13 +1,12 @@
 {
-  "name":"quietsky-develop",
-  "private":true,
-  "scripts":{
-    "install:all":"npm --prefix quietsky-360 ci && npm --prefix LamVc ci && npm --prefix sangtaodongnai ci",
-    "dev":"npm --prefix quietsky-360 run dev",
-    "build":"npm --prefix quietsky-360 run build",
-    "start":"npm --prefix quietsky-360 start",
-    "test":"npm --prefix quietsky-360 test && npm --prefix LamVc test && npm --prefix sangtaodongnai test",
-    "typecheck":"npm --prefix quietsky-360 run typecheck && npm --prefix LamVc run typecheck && npm --prefix sangtaodongnai run typecheck",
-    "lint":"npm --prefix quietsky-360 run lint"
+  "name": "quietsky-lam",
+  "private": true,
+  "scripts": {
+    "postinstall": "cd LamVc && npm install",
+    "dev": "npm --prefix LamVc run dev -- --port 3211",
+    "build": "npm --prefix LamVc run build",
+    "start": "npm --prefix LamVc run start -- --port 3211",
+    "test": "npm --prefix LamVc test",
+    "typecheck": "npm --prefix LamVc run typecheck"
   }
 }

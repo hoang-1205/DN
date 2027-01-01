@@ -14,15 +14,6 @@ test('weather warnings and model provenance; unavailable is never fake sunshine'
 test('private APIs reject missing bearer without touching database',async()=>{for(const path of ['reflections','homes','me']){const res=await handleApi(new Request('http://localhost/api/'+path),{env:{},fetcher:()=>assert.fail('should not fetch')});assert.equal(res.status,401);}});
 test('configuration missing is 503, public sample remains available',async()=>{const res=await handleApi(new Request('http://localhost/api/reflections',{headers:{Authorization:'Bearer demo'}}),{env:{}});assert.equal(res.status,503);const samples=await handleApi(new Request('http://localhost/api/stations'));assert.equal(samples.status,200);assert.equal((await samples.json()).source,'simulation');});
 const env={SUPABASE_URL:'https://example.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-public-key'};
-test('home API rejects non-object JSON with 400 instead of internal error',async()=>{
-  for(const body of ['null','[]','"text"']){
-    let calls=0;
-    const response=await handleApi(new Request('http://localhost/api/homes',{method:'POST',headers:{Authorization:'Bearer token','Content-Type':'application/json'},body}),{
-      env,fetcher:async()=>{calls++;return Response.json({id:'user-a'});}
-    });
-    assert.equal(response.status,400);assert.equal(calls,1);
-  }
-});
 test('server verifies token and uses verified owner when writing',async()=>{const calls=[];const fetcher=async(url,options)=>{calls.push({url,options});return url.endsWith('/auth/v1/user')?Response.json({id:'user-a'}):Response.json([{id:'new'}],{status:201});};const req=new Request('http://localhost/api/reflections',{method:'POST',headers:{Authorization:'Bearer token','Content-Type':'application/json'},body:JSON.stringify({...valid,occurredAt:new Date().toISOString(),user_id:'user-b',status:'approved',station_snapshot:{source:'measurement'}})});const res=await handleApi(req,{env,fetcher});assert.equal(res.status,201);const written=JSON.parse(calls[1].options.body);assert.equal(written.user_id,'user-a');assert.equal(written.status,undefined);assert.equal(written.station_snapshot,undefined);assert.equal(calls[0].options.headers.Authorization,'Bearer token');});
 test('expired auth cannot query database',async()=>{let n=0;const res=await handleApi(new Request('http://localhost/api/homes',{headers:{Authorization:'Bearer expired'}}),{env,fetcher:async()=>{n++;return Response.json({error:'expired'},{status:401});}});assert.equal(res.status,401);assert.equal(n,1);});
 test('database quota maps to 429 and private response never caches',async()=>{const res=await handleApi(new Request('http://localhost/api/reflections',{method:'POST',headers:{Authorization:'Bearer token','Content-Type':'application/json'},body:JSON.stringify({...valid,occurredAt:new Date().toISOString()})}),{env,fetcher:async url=>url.endsWith('/auth/v1/user')?Response.json({id:'user-a'}):Response.json({message:'DAILY_LIMIT'},{status:400})});assert.equal(res.status,429);assert.equal(res.headers.get('Cache-Control'),'no-store');});

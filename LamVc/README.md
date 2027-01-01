@@ -1,5 +1,12 @@
 # QuietSky 360 — phần việc của Hoàng
 
+> **Cập nhật 01/01/2027:** `D:\DN\Lam\LamVc` đã ghép giao diện của Như, thuật toán của Trúc và backend của Hoàng, lấy từ `quietsky-360`. Những đoạn bên dưới ghi "chờ ghép", "3 khu mẫu" hoặc nhắc `Workspace.tsx`, `supabase-browser.ts` là trạng thái ngày 30/12/2026.
+>
+> - Giao diện: `src/app/`, `src/components/`, `src/styles/`; thuật toán và dữ liệu mô phỏng: `src/core/quietsky/`; cầu nối: `src/lib/quietsky-adapter.ts`, `src/lib/cach-am.ts`; API: `src/core/api.mjs`.
+> - Chạy từ `D:\DN\Lam`: `npm --prefix LamVc run build`, rồi `npm --prefix LamVc run start -- --port 3211`.
+> - `scripts/preview.mjs` vẫn là bản xem thử cũ, không có giao diện mới.
+> - Bản trước khi ghép nằm trong `sao-luu-truoc-khi-noi.zip`.
+
 Đầu vào: `../Mota/QuietSky_360_Cap_nhat_Ke_hoach_31-12.pdf`, mục 15.3, trang 13; yêu cầu bàn giao trang 14. Nơi làm việc: `D:\DN\LamVc`. Repo người dùng cung cấp: https://github.com/hoang-1205/DN.git.
 
 ## Mở ngay bản xem thử (không cần tải gói)
@@ -13,10 +20,10 @@ Mở http://127.0.0.1:3000. Bản xem thử có 7 đường dẫn, sơ đồ min
 
 ## Chạy bản Next.js / Supabase
 
-Yêu cầu Node.js 22+, npm và mạng tới npm, Supabase. Đã cài dependency, tạo lockfile và kiểm tra build Next.js trong đợt rà soát 31/12/2026. Xem `docs/KIEM_TRA_TICH_HOP.md` và `docs/TICH_HOP.md` để chạy kiểm thử adapter với source Trúc.
+Yêu cầu Node.js 22+, npm và mạng tới npm, Supabase. Bản hiện tại chưa được cài dependency hoặc build Next.js trong môi trường bàn giao do lỗi DNS. Không coi kết quả kiểm thử preview là kết quả build Next.js.
 
 ```powershell
-npm ci
+npm install
 Copy-Item .env.example .env.local
 # Điền URL và publishable key thật trong .env.local, không đưa secret/service_role key vào web.
 npm run typecheck
@@ -25,7 +32,7 @@ npm run build
 npm run dev
 ```
 
-Trước khi dùng Auth, chạy migration SQL trên một Supabase project mới, cấu hình URL email và chạy bộ RLS test theo `docs/TRIEN_KHAI.md`. Dùng `npm ci` theo lockfile. Workflow ở `.github/workflows/quality.yml` tại gốc repo, các lệnh chạy trong `LamVc`; cấu hình Vercel Root Directory là `LamVc`.
+Trước khi dùng Auth, chạy migration SQL trên một Supabase project mới, cấu hình URL email và chạy bộ RLS test theo `docs/TRIEN_KHAI.md`. Sau `npm install`, giữ `package-lock.json` trong repo; CI chỉ dùng `npm ci` sau khi đã có lockfile được kiểm tra. Không có lockfile giả trong bản bàn giao.
 
 ## Nội dung bàn giao
 
@@ -55,4 +62,4 @@ Kiểm thử trình duyệt tùy chọn: cài Playwright khi có mạng, chạy 
 
 Số liệu âm thanh là mô phỏng, tọa độ là đại diện minh họa. Không triển khai API thiết bị. Thời tiết có nguồn Open-Meteo, có thời điểm; nếu lỗi thì hiện chưa có dữ liệu, không bịa thời tiết. Phản ánh chủ quan không được gộp thành số đo âm học. Trạm đính kèm được chọn theo khu, không gọi là “gần nhà nhất” khi không có vị trí nhà. Snapshot lấy từ database, không tin số dB do client gửi.
 
-Các bảng kết quả QuietBudget/QuietVerify chưa được lưu; chỉ lưu hồ sơ nhà. Adapter Hoàng đã được kiểm tra với source Trúc, chưa ghép giao diện chính thức vì nhánh Như chưa có mã. Không tự tạo công thức thay phần bàn giao của Trúc.
+Các bảng kết quả QuietBudget/QuietVerify chưa được lưu; chỉ lưu hồ sơ nhà. Chờ code Như/Trúc trước khi ghép thuật toán và giao diện chính thức. Không tự tạo công thức thay phần bàn giao của Trúc.

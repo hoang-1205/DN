@@ -1,0 +1,35 @@
+@use "../styles" as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: $k2;
+  font-weight: 600;
+
+  &::before {
+    content: "";
+    width: $k3;
+    height: $k3;
+    border-radius: 50%;
+    background: currentcolor;
+  }
+
+  &--thap::before { background: $on-thap; }
+  &--trung-binh::before { background: $on-trung-binh; }
+  &--cao::before { background: $on-cao; }
+  &--rat-cao::before { background: $on-rat-cao; }
+}
+
+.chu-thich {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $k2 $k4;
+  margin: $k3 0;
+  padding: 0;
+  list-style: none;
+  font-size: $co-nho;
+
+  @include desktop { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  li { display: grid; }
+}

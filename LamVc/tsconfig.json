@@ -25,6 +25,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@quietsky/*": [
+        "./src/core/quietsky/*"
+      ],
+      "@backend/*": [
+        "./src/*"
       ]
     }
   },

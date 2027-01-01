@@ -1,6 +1,11 @@
 # Bàn giao phần Hoàng — 30/12/2026
 
-> Đây là bản ghi bàn giao ban đầu. Kết quả rà soát mới ngày 31/12/2026 nằm ở [KIEM_TRA_TICH_HOP.md](KIEM_TRA_TICH_HOP.md): đã tải repo, cài dependency, build Next.js và kiểm tra adapter với source Trúc. Các hạn chế DNS/build/chưa nhận source Trúc bên dưới là lịch sử, không phải trạng thái mới nhất.
+> **Cập nhật 01/01/2027:** `D:\DN\Lam\LamVc` đã ghép giao diện của Như, thuật toán của Trúc và backend của Hoàng, lấy từ `quietsky-360`. Những đoạn bên dưới ghi "chờ ghép", "3 khu mẫu" hoặc nhắc `Workspace.tsx`, `supabase-browser.ts` là trạng thái ngày 30/12/2026.
+>
+> - Giao diện: `src/app/`, `src/components/`, `src/styles/`; thuật toán và dữ liệu mô phỏng: `src/core/quietsky/`; cầu nối: `src/lib/quietsky-adapter.ts`, `src/lib/cach-am.ts`; API: `src/core/api.mjs`.
+> - Chạy từ `D:\DN\Lam`: `npm --prefix LamVc run build`, rồi `npm --prefix LamVc run start -- --port 3211`.
+> - `scripts/preview.mjs` vẫn là bản xem thử cũ, không có giao diện mới.
+> - Bản trước khi ghép nằm trong `sao-luu-truoc-khi-noi.zip`.
 
 Đã viết mã và tài liệu trong `D:\DN\LamVc`. Đây là phần backend và bộ khung tích hợp, **chưa phải website cả nhóm đã hoàn thành hoặc đã triển khai online**.
 

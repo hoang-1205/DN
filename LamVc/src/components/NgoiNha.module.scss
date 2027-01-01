@@ -1,0 +1,71 @@
+@use "../styles" as *;
+
+.vl {
+  &--gach-day { fill: $vl-gach; }
+  &--gach-mong { fill: $vl-gach-mong; }
+  &--mach { fill: none; stroke: $vl-mach; stroke-width: 1.2; }
+  &--ton { fill: $vl-ton; }
+  &--ton-toi { fill: $vl-ton-toi; }
+  &--ngoi { fill: $vl-ngoi-toi; }
+  &--ngoi-toi { fill: $vl-ngoi; }
+  &--be-tong { fill: $vl-be-tong; }
+  &--be-tong-toi { stroke: $vl-be-tong-toi; stroke-width: 2; }
+}
+
+.nha {
+  display: block;
+  width: 100%;
+  border: $vien solid $mau-vien;
+  border-radius: $bo-vua;
+  background: $mau-mat;
+
+  &__dat { fill: $vl-dat; }
+  &__them { fill: $vl-be-tong; }
+  &__khung { fill: $vl-khung; }
+  &__cua { fill: $vl-go; }
+  &__o-cua { fill: none; stroke: $mau-chu; stroke-opacity: 0.45; }
+  &__bong { fill: $mau-chu; opacity: 0.22; }
+  &__song { fill: none; stroke: $mau-chu; stroke-width: 1.6; }
+  &__anh { stroke: $mau-mat; stroke-width: 3; opacity: 0.6; }
+
+  &__phan {
+    stroke: $mau-chu;
+    stroke-width: 1;
+
+    &--yeu { stroke: $on-rat-cao; stroke-width: 5; }
+  }
+
+  &__kinh--kinh-don { fill: $vl-kinh; }
+  &__kinh--kinh-day { fill: $vl-kinh-day; }
+  &__kinh--kinh-hop { fill: $vl-kinh-hop; }
+
+  &__khe {
+    stroke: $mau-chu;
+    stroke-width: 1.5;
+
+    &--ho-it { stroke-width: 4; }
+    &--ho-nhieu { stroke-width: 8; }
+    &.nha__phan--yeu { stroke: $on-rat-cao; }
+  }
+
+  &__am-thanh {
+    fill: none;
+    stroke: $mau-chu-phu;
+    stroke-linecap: round;
+    stroke-dasharray: 1 20;
+    animation: di-vao 1.2s linear infinite;
+  }
+
+  &__o { fill: $mau-mat; stroke: $mau-chu-phu; }
+  &__chu { fill: $mau-chu; font-size: $hinh-nhan; }
+  &__so { fill: $mau-chu; font-size: $hinh-nhan-so; font-weight: 800; }
+
+  &__loi-vao--lon {
+    .nha__am-thanh { stroke: $on-rat-cao; animation-duration: 0.7s; }
+    .nha__o { fill: $on-rat-cao; stroke: $on-rat-cao; }
+    .nha__chu,
+    .nha__so { fill: $mau-mat; }
+  }
+}
+
+@keyframes di-vao { to { stroke-dashoffset: -21; } }

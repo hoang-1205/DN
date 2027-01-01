@@ -1,0 +1,94 @@
+@use "../styles" as *;
+
+.ban-do {
+  position: relative;
+  isolation: isolate;
+
+  @include tablet { height: 100%; }
+
+  &__hop {
+    position: relative;
+    height: $cao-ban-do;
+    border: 2px solid $mau-vien;
+    border-radius: $bo-vua;
+    overflow: hidden;
+
+    @include tablet { height: $cao-ban-do-lon; min-height: 100%; }
+  }
+
+  &__khung { position: absolute; inset: 0; z-index: 0; }
+
+  &__ve-dau {
+    position: absolute;
+    right: $k3;
+    bottom: $k6;
+    z-index: 1;
+    min-height: $cham-toi-thieu;
+    padding: 0 $k4;
+    border: 2px solid $mau-vien;
+    border-radius: $bo-tron;
+    background: $mau-mat;
+    color: $mau-chinh-dam;
+    font: inherit;
+    font-size: $co-nho;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  &__cua-so {
+    position: relative;
+    z-index: 2;
+    margin-top: $k2;
+    scroll-margin-bottom: calc($cao-thanh-duoi + $k3);
+    padding: $k3;
+    border: 2px solid $mau-chinh;
+    border-radius: $bo-vua;
+    background: $mau-mat;
+    line-height: 1.4;
+
+    // Điện thoại: nằm dưới bản đồ. Màn hình rộng: nổi ở góc bản đồ
+    @include tablet {
+      position: absolute;
+      right: $k2;
+      bottom: $k2;
+      width: $rong-cua-so;
+      margin: 0;
+    }
+
+    &--tren { @include tablet { top: $k2; bottom: auto; } }
+    &--trai { @include tablet { right: auto; left: $k2; } }
+
+    h3 { margin: 0 $k6 $k1 0; font-size: $co-vua; line-height: 1.25; }
+    p { margin: 0; }
+    strong { font-size: $co-vua; font-weight: 800; }
+  }
+
+  &__mau { font-size: $co-nho; color: $mau-chu-phu; }
+
+  &__dong {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: $cham-toi-thieu;
+    height: $cham-toi-thieu;
+    border: 0;
+    background: none;
+    color: $mau-chu;
+    font: inherit;
+    font-size: $co-vua;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  &__nut {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $k2;
+    margin-top: $k2;
+    scroll-margin-bottom: calc($cao-thanh-duoi + $k3);
+
+    a { @include nut; padding: $k1; font-size: $co-nho; }
+    a + a { @include nut-phu; padding: $k1; font-size: $co-nho; }
+  }
+}
+
+.ban-do__thong-tin { position:absolute; z-index:2; inset:$k3 $k3 auto; max-height:calc(100% - $k6); overflow:auto; background:$mau-mat; color:$mau-chu; padding:$k4; border:$vien solid $mau-vien; border-radius:$bo-vua; display:grid; gap:$k2; font-size:$co-nho; p{margin:0} button,a{min-height:$cham-toi-thieu;} }

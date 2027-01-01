@@ -1,0 +1,181 @@
+@use "../styles" as *;
+
+.giai-phap {
+  &__buoc {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $k2;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    button {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: $k1;
+      width: 100%;
+      height: 100%;
+      padding: $k2 $k1;
+      border: 0;
+      border-bottom: $k1 solid $mau-vien;
+      background: none;
+      color: $mau-chu-phu;
+      font: inherit;
+      font-size: $co-nho;
+      font-weight: 700;
+      line-height: 1.2;
+      cursor: pointer;
+
+      &:disabled { cursor: default; opacity: 0.5; }
+
+      &[aria-current] {
+        border-color: $mau-nhan;
+        color: $mau-chu;
+        b { background: $mau-nhan; }
+      }
+    }
+
+    b {
+      display: grid;
+      place-items: center;
+      width: $k6;
+      height: $k6;
+      border-radius: 50%;
+      background: $mau-chinh-nhat;
+      font-family: $chu-tieu-de;
+      font-size: $co-vua;
+    }
+  }
+
+  &__chinh {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $k5;
+    align-items: start;
+
+    @include desktop {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+    }
+  }
+
+  &__noi-dung {
+    @include desktop { grid-column: 2; grid-row: 1 / span 2; align-self: stretch; }
+  }
+
+  &__cach-biet {
+    order: 1;
+    padding: $k5;
+    border-radius: $bo-vua;
+    background: $mau-chinh-nhat;
+
+    @include desktop { order: 0; align-self: stretch; }
+
+    ul { margin: 0; padding-left: $k4; }
+    li { padding: $k1 0; }
+  }
+
+  // Nằm dưới hình nhà cho cột trái khỏi trống
+  &__gia {
+    order: 1;
+    font-size: $co-nho;
+
+    @include desktop { order: 0; align-self: stretch; }
+  }
+
+  &__hinh {
+    font-size: $co-nho;
+    color: $mau-chu-phu;
+
+    p { margin: $k2 0 0; }
+  }
+
+  &__dong {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(5.5rem, 2fr);
+    gap: $k3;
+  }
+
+  &__het-dong { grid-column: 1 / -1; }
+
+  // Bảng giá ngắn, hiện hết để thấy cả phần mở rộng
+  &__gia > div { max-height: none; }
+
+  &__hai-nha {
+    display: grid;
+    gap: $k5;
+    margin-block: $k5;
+
+    p { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 $k1; }
+    strong { font-size: $co-vua; font-weight: 800; }
+  }
+
+  &__tien {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $k2;
+
+    button {
+      @include nut-phu;
+      padding: $k2;
+      border-color: $mau-vien;
+
+      &[aria-pressed="true"] { border-color: $mau-nhan-dam; background: $mau-nhan; color: $mau-chu; }
+    }
+  }
+
+  &__viec {
+    margin: 0 0 $k4;
+    padding: $k3 $k4 $k3 $k6;
+    border-radius: $bo-nho;
+    background: $mau-nhan-nhat;
+
+    li { padding: $k1 0; }
+    li::marker { font-weight: 800; }
+    strong { display: block; font-family: $chu-tieu-de; font-size: $co-vua; line-height: 1.25; }
+  }
+
+  &__tom-tat {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $k3;
+    margin: 0 0 $k4;
+    padding: 0;
+    list-style: none;
+    font-size: $co-nho;
+
+    strong { display: block; font-family: $chu-tieu-de; font-size: $co-vua; line-height: 1.2; }
+  }
+
+  &__meo,
+  &__nho {
+    padding: $k5;
+    border-radius: $bo-vua;
+
+    ul { margin: 0; padding-left: $k4; }
+    li { padding: $k1 0; }
+  }
+
+  &__meo { background: $mau-chinh-nhat; }
+  &__nho { background: $mau-nhan-nhat; }
+
+  &__bon-o {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $k3;
+    margin-bottom: $k4;
+  }
+
+  &__chuyen {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: $k3;
+
+    button {
+      flex: 1 1 auto;
+      @include tablet { flex: none; }
+    }
+  }
+}

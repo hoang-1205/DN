@@ -1,0 +1,22 @@
+@use "../styles" as *;
+
+.cai {
+  @include giua-trang;
+  padding-top: $k6;
+
+  &__trong {
+    display: grid;
+    gap: $k4;
+    align-items: center;
+    padding: $k5 $k4;
+    border-radius: $bo-vua;
+    background: $mau-chinh-nhat;
+
+    @include tablet { grid-template-columns: 1fr auto; padding: $k5; }
+
+    h2 { margin-bottom: $k1; }
+    p { margin: 0; }
+  }
+
+  &__nut { @include nut; }
+}

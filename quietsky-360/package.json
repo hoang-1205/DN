@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/*.ts"
+    "test": "tsx --test tests/*.ts",
+    "seed:sql": "tsx scripts/generate-seed.ts"
   },
   "dependencies": {
     "@fontsource/nunito": "^6.0.1",

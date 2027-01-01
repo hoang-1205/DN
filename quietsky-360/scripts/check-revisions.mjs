@@ -1,10 +1,10 @@
 // Kiểm tra giao diện theo danh sách chỉnh sửa (mục 01-14, 15 phần công khai, 19).
 // Chạy bản build trước, rồi: BROWSER_BASE_URL=http://127.0.0.1:3000 node scripts/check-revisions.mjs
-import {chromium} from '../../LamVc/node_modules/playwright/index.mjs';
+import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 const base=process.env.BROWSER_BASE_URL||'http://127.0.0.1:3140';
-const output=process.env.BROWSER_OUTPUT||'D:/DN/artifacts/hoang-revision';
+const output=process.env.BROWSER_OUTPUT||'artifacts/revisions';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',headless:true});
 const errors=[];

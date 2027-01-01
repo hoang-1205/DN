@@ -1,0 +1,103 @@
+@use "../styles" as *;
+
+.phan-anh {
+  // Hai khung luôn đầy, khung nào ngắn hơn thì giãn nội dung ra
+  &__cot { display: flex; flex-direction: column; }
+
+  &__form {
+    flex: 1;
+    align-content: space-between;
+  }
+
+  &__mat {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $k2;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend { padding: 0 0 $k1; font-weight: 700; }
+
+    label {
+      position: relative;
+      display: grid;
+      gap: $k1;
+      padding: $k2;
+      border: 2px solid $mau-vien;
+      border-radius: $bo-nho;
+      line-height: 1.25;
+      text-align: center;
+      cursor: pointer;
+
+      &:has(input:checked) { border-color: $mau-nhan-dam; background: $mau-nhan-nhat; font-weight: 800; }
+      &:has(input:focus-visible) { outline: $vien-day solid $mau-chinh; }
+    }
+
+    input { position: absolute; opacity: 0; }
+    svg { width: $k7; max-width: 100%; margin: $k2 auto; }
+  }
+
+  &__vach {
+    fill: $mau-vien;
+
+    &--it { fill: $on-trung-binh; }
+    &--vua { fill: $on-cao; }
+    &--nhieu { fill: $on-rat-cao; }
+  }
+
+  &__duong-di {
+    flex: 1;
+    display: grid;
+    gap: $k4;
+    align-content: space-evenly;
+    margin: 0 0 $k4;
+    padding: 0;
+    list-style: none;
+    counter-reset: buoc;
+
+    li {
+      position: relative;
+      padding-left: calc($k6 + $k3);
+      counter-increment: buoc;
+    }
+
+    li::before {
+      content: counter(buoc);
+      position: absolute;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: $k6;
+      height: $k6;
+      border-radius: 50%;
+      background: $mau-nhan;
+      font-weight: 800;
+    }
+
+    strong { display: block; }
+  }
+
+  &__khu {
+    display: grid;
+    gap: $k3;
+    margin: 0 0 $k4;
+    padding: 0;
+    list-style: none;
+    flex: 1;
+    align-content: space-between;
+
+    li { display: grid; grid-template-columns: 1fr auto; }
+
+    svg {
+      grid-column: 1 / -1;
+      display: block;
+      width: 100%;
+      height: $k4;
+      border-radius: $bo-tron;
+      background: $mau-chinh-nhat;
+    }
+
+    rect { fill: $mau-chinh; }
+  }
+}
