@@ -64,7 +64,7 @@ export default function QuietVerify({ ngoai, trong, duTinh }: Props) {
               Dự tính ở bước 3 là {so(duTinh)} dB, lệch {so(kq.doLech)} dB.
             </p>
           ) : (
-            <p className={f.form__loi} role="alert">Nhập đủ 4 mức ồn bằng số.</p>
+            <p className={f.form__loi} role="alert">Nhập đủ 4 ô, mỗi ô từ 0 đến 140 dBA.</p>
           )}
           <h2>Tự nhập số của bạn (dBA)</h2>
           <div className={g["giai-phap__bon-o"]}>

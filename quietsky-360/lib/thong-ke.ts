@@ -1,7 +1,8 @@
 import {getHourlyStatistics,getDailyStatistics,calculateLAeq,getNoiseLevel} from '@quietsky/noise';
 import {DEMO_READINGS,DEMO_DATE,DEMO_END} from './demo-data';
+import {gioViet} from './gio';
+import {coDuLieuNgay} from './ngay';
 import type {KyXem,MucOn,SoDo,ThongKe} from '@/types';
-import {gioVietNam} from './thoi-gian';
 export const NGUONG_THEO_DOI=65;
 export const xepMuc=(db:number):MucOn=>({green:'thap',yellow:'trung-binh',orange:'cao',red:'rat-cao'} as const)[getNoiseLevel(Math.max(0,db)).color];
 export const TEN_MUC:Record<MucOn,string>={thap:'Mức thấp','trung-binh':'Mức trung bình',cao:'Mức cao','rat-cao':'Mức rất cao'};
@@ -17,19 +18,23 @@ export function gonNhan(nhan:string):string {
   if(nhan.endsWith(':00'))return Number(nhan.slice(0,2))+'h';
   return nhan.includes('-')?nhan.split('-').reverse().join('/'):nhan;
 }
-export function laySoDo(stationId:string,period:KyXem,luc:Date,ngay=DEMO_DATE):SoDo[] {
-  const end=Date.parse(ngay+'T23:59:59+07:00');
-  if(!Number.isFinite(end)||!DEMO_READINGS.some(r=>r.timestamp.startsWith(ngay)))return [];
-  const days=period==='tuan'?7:period==='thang'?30:1;
-  const start=Date.parse(ngay+'T00:00:00+07:00')-(days-1)*86400000;
-  const readings=DEMO_READINGS.filter(r=>r.stationId===stationId&&Date.parse(r.timestamp)>=start&&Date.parse(r.timestamp)<=end);
-  const hour=String(gioVietNam(luc).hour).padStart(2,'0');
-  if(period==='gio')return readings.filter(r=>r.timestamp.startsWith(ngay+'T'+hour+':')&&r.qualityFlag==='valid'&&!r.isRainingOrWindy)
-    .map(r=>({nhan:r.timestamp.slice(11,16),laeq:r.laeqDb,lmax:r.lmaxDb,soLanVuot:r.laeqDb>=NGUONG_THEO_DOI?1:0,durationSeconds:r.durationSeconds}));
-  if(period==='ngay')return getHourlyStatistics(readings)
+// Đúng 65 dBA cũng tính là đạt ngưỡng, giống cách đếm trong phần của Trúc
+const datNguong=(db:number)=>db>=NGUONG_THEO_DOI;
+const luiNgay=(ngay:string,so:number)=>new Date(Date.parse(ngay+'T00:00:00Z')-so*86400000).toISOString().slice(0,10);
+// Trả về mảng rỗng khi ngày đó không có mẫu hợp lệ
+export function laySoDo(stationId:string,period:KyXem,luc:Date,ngay:string=DEMO_DATE):SoDo[] {
+  if(!coDuLieuNgay(ngay))return [];
+  const readings=DEMO_READINGS.filter(r=>r.stationId===stationId);
+  if(period==='gio'){
+    const dau=ngay+'T'+String(gioViet(luc)).padStart(2,'0')+':';
+    return readings.filter(r=>r.timestamp.startsWith(dau)&&r.qualityFlag==='valid')
+      .map(r=>({nhan:r.timestamp.slice(11,16),laeq:r.laeqDb,lmax:r.lmaxDb,soLanVuot:datNguong(r.laeqDb)?1:0,durationSeconds:r.durationSeconds}));
+  }
+  if(period==='ngay')return getHourlyStatistics(readings.filter(r=>r.timestamp.startsWith(ngay)))
     .filter(r=>r.laeqDb!==null&&r.lmaxDb!==null)
     .map(r=>({nhan:r.hourLabel,laeq:r.laeqDb!,lmax:r.lmaxDb!,soLanVuot:r.exceedanceCount,durationSeconds:r.sampleCount*900}));
-  return getDailyStatistics(readings).slice(period==='tuan'?-7:-30).filter(r=>r.laeqDb!==null&&r.lmaxDb!==null)
+  const tu=luiNgay(ngay,(period==='tuan'?7:30)-1);
+  return getDailyStatistics(readings).filter(r=>r.date>=tu&&r.date<=ngay&&r.laeqDb!==null&&r.lmaxDb!==null)
     .map(r=>({nhan:r.date.slice(5),laeq:r.laeqDb!,lmax:r.lmaxDb!,soLanVuot:r.exceedanceCount,durationSeconds:r.sampleCount*900}));
 }
 export function tinhThongKe(rows:SoDo[]):ThongKe {
@@ -39,9 +44,15 @@ export function tinhThongKe(rows:SoDo[]):ThongKe {
     soLanVuot:rows.reduce((sum,r)=>sum+r.soLanVuot,0),onNhat:sorted[0],yenNhat:sorted[sorted.length-1]};
 }
 export const dinhDangSo=(v:number,digits=1)=>v.toLocaleString('vi-VN',{minimumFractionDigits:digits,maximumFractionDigits:digits});
-export function mucHienTai(stationId:string,hour:number,ngay=DEMO_DATE):number|null {
-  const rows=getHourlyStatistics(DEMO_READINGS.filter(r=>r.stationId===stationId&&r.timestamp.startsWith(ngay)));
-  const result=rows[hour]?.laeqDb;
-  return result??null;
+// Làm tròn để dễ đọc. Nếu làm tròn mà nhảy sang mức khác (54,6 thành 55) thì giữ 1 số lẻ
+export const gonDb=(db:number)=>xepMuc(Math.round(db))===xepMuc(db)?String(Math.round(db)):dinhDangSo(db);
+// LAeq từng giờ của một ngày, giờ nào không có mẫu hợp lệ thì là null
+export function laeqTungGio(stationId:string,ngay:string=DEMO_DATE):(number|null)[] {
+  return getHourlyStatistics(DEMO_READINGS.filter(r=>r.stationId===stationId&&r.timestamp.startsWith(ngay))).map(r=>r.laeqDb);
+}
+export function mucHienTai(stationId:string,hour:number):number {
+  const result=laeqTungGio(stationId)[hour];
+  if(result===null||result===undefined)throw new Error('Chưa có dữ liệu hợp lệ.');
+  return result;
 }
 export const mucOnNhatNgay=(stationId:string)=>Math.max(...laySoDo(stationId,'ngay',new Date(DEMO_END)).map(r=>r.laeq));

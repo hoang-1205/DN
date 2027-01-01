@@ -2,13 +2,15 @@
 
 import { useState } from "react";
 import { timTram } from "@/data/tram";
+import { phutTrongNgay, vietNgay } from "@/lib/gio";
 import { useKhuVuc } from "@/lib/khu-vuc";
-import { chuyenQuaKhu, demTheoGio, dinhDangGio, xepGioTheoLAeq } from "@/lib/lich-bay";
-import {useNgayMoPhong} from '@/lib/use-ngay';
-import {DEMO_DATES} from '@/lib/demo-data';
-import f from './Form.module.scss';
+import { chuyenQuaKhu, demTheoGio, dinhDangGio, type GioOn, xepGioTheoLaeq } from "@/lib/lich-bay";
+import { NGAY_CUOI, useNgay } from "@/lib/ngay";
+import { useBayGio } from "@/lib/use-gio";
 import type { ChuyenBay } from "@/types";
+import ChonNgay from "./ChonNgay";
 import ChonTram from "./ChonTram";
+import ChuaCoDuLieu from "./ChuaCoDuLieu";
 import DauTrang from "./DauTrang";
 import ThoiTiet from "./ThoiTiet";
 import l from "./TrangLichBay.module.scss";
@@ -27,21 +29,37 @@ const BUOI: Record<Buoi, { ten: string; tu: number; den: number }> = {
 const conBaoLau = (phut: number) =>
   phut === 0 ? "đang bay qua" : phut < 60 ? `còn ${phut} phút nữa` : `còn ${Math.floor(phut / 60)} giờ ${phut % 60} phút nữa`;
 
+function GoiY({ loai, ten, phu, ds }: { loai: "it" | "nhieu"; ten: string; phu: string; ds: GioOn[] }) {
+  return (
+    <section className={`${l.lich__goi} ${l[`lich__goi--${loai}`]}`}>
+      <h2>{ten}</h2>
+      <p>{phu}</p>
+      <ul>
+        {ds.map((g) => (
+          <li key={g.gio}><strong>{g.gio}h đến {g.gio + 1}h</strong><span>{g.laeq.toFixed(0)} dBA</span><span>{g.soChuyen} chuyến</span></li>
+        ))}
+      </ul>
+      <p className={l["lich__ghi-chu"]}>Xếp theo mức ồn trung bình. Ít chuyến chưa chắc đã yên, vì còn tiếng xe cộ.</p>
+    </section>
+  );
+}
+
 export default function TrangLichBay() {
   const [tramId, setTramId] = useKhuVuc();
   const [buoi, setBuoi] = useState<Buoi>("ca-ngay");
-  const [ngay,setNgay]=useNgayMoPhong();
+  const bayGio = useBayGio();
   const tram = timTram(tramId);
   const truong = tram.loai === "truong-hoc";
-  const dem = demTheoGio(tramId,ngay);
-  const chuyen = chuyenQuaKhu(tramId,ngay);
-  const [tu, den] = truong ? [7, 17] : [6, 22];
-  const trongNgay = xepGioTheoLAeq(tramId,ngay).filter((g) => g.gio >= tu && g.gio < den);
-  const nhieu = [...trongNgay].sort((a, b) => b.laeq - a.laeq).slice(0, 3);
-  const it = [...trongNgay].sort((a, b) => a.laeq - b.laeq).slice(0, 3);
-  const gioTheoThuTu = (ds: typeof nhieu) => [...ds].sort((a, b) => a.gio - b.gio);
+  const [ngay, setNgay] = useNgay();
+  const dem = demTheoGio(tramId, ngay);
+  const chuyen = chuyenQuaKhu(tramId, ngay);
+  // Xếp theo mức ồn LAeq, không xếp theo số chuyến
+  const gioXep = xepGioTheoLaeq(tramId, ngay, ...(truong ? ([7, 17] as const) : ([6, 22] as const)));
+  const theoGio = (ds: GioOn[]) => [...ds].sort((a, b) => a.gio - b.gio);
+  const yen = theoGio(gioXep.slice(0, 3));
+  const on = theoGio(gioXep.slice(-3));
 
-  const phutNay = 9*60;
+  const phutNay = bayGio ? phutTrongNgay(bayGio) : null;
   const tiep = phutNay === null ? null : (chuyen.find((c) => c.phut >= phutNay) ?? chuyen[0] ?? null);
   const cho = tiep && phutNay !== null ? (tiep.phut - phutNay + 1440) % 1440 : 0;
   const loc = chuyen.filter(({ phut }) => {
@@ -55,16 +73,12 @@ export default function TrangLichBay() {
     <>
       <DauTrang anh="tan-son-nhat" ten="Mấy giờ có máy bay qua?" moTa="Lịch giả lập với Hãng A, Hãng B. Đây không phải lịch bay thật hay dự báo chính thức." />
       <div className={s.trang} data-hien>
-        <div className={s.trang__loc}>
+        <div className={s["trang__loc-ba"]}>
           <ChonTram giaTri={tramId} doi={setTramId} />
-          <label className={f.form__o}>Ngày có lịch mô phỏng<select className={f.form__nhap} value={ngay} onChange={e=>setNgay(e.target.value)}>
-          {!DEMO_DATES.includes(ngay)&&<option value={ngay}>Chưa có lịch ngày {ngay}</option>}
-          {DEMO_DATES.map(d=><option key={d} value={d}>{d.split('-').reverse().join('/')}</option>)}</select></label>
-          <ThoiTiet khung canhBao="Trời mưa gió, lịch có thể thay đổi." />
+          <ChonNgay giaTri={ngay} doi={setNgay} />
+          <ThoiTiet khung canhBao="lịch có thể thay đổi." />
         </div>
 
-        {!chuyen.length&&<p>Chưa có dữ liệu lịch bay cho ngày đã chọn.</p>}
-        <p>Giờ Việt Nam · Đồng hồ mô phỏng 09:00, ngày {ngay}. Số chuyến không quyết định mức ồn.</p>
         {tiep && (
           <section className={l["lich__tiep"]} aria-live="polite">
             <div>
@@ -75,21 +89,16 @@ export default function TrangLichBay() {
           </section>
         )}
 
+        {chuyen.length === 0 && <ChuaCoDuLieu veNgayCuoi={() => setNgay(NGAY_CUOI)} />}
+
+        {chuyen.length > 0 && <>
         <div className={s["trang__hai-cot"]} data-hien="hai-ben">
-          <section className={`${l.lich__goi} ${l["lich__goi--it"]}`}>
-            <h2>{truong ? "Nên xếp giờ kiểm tra" : "Nên ngủ trưa, học bài"}</h2>
-            <p>Giờ yên hơn theo LAeq của khu vực:</p>
-            <ul>{gioTheoThuTu(it).map((g) => <li key={g.gio}><strong>{g.gio}h đến {g.gio + 1}h</strong> {g.laeq.toFixed(2)} dBA · {g.soChuyen} chuyến</li>)}</ul>
-          </section>
-          <section className={`${l.lich__goi} ${l["lich__goi--nhieu"]}`}>
-            <h2>{truong ? "Nên học thể dục, sinh hoạt" : "Nên đóng cửa cho đỡ ồn"}</h2>
-            <p>Giờ ồn hơn theo LAeq của khu vực:</p>
-            <ul>{gioTheoThuTu(nhieu).map((g) => <li key={g.gio}><strong>{g.gio}h đến {g.gio + 1}h</strong> {g.laeq.toFixed(2)} dBA · {g.soChuyen} chuyến</li>)}</ul>
-          </section>
+          <GoiY loai="it" ten={truong ? "Nên xếp giờ kiểm tra" : "Nên nghỉ ngơi, học bài"} phu="Những giờ yên nhất ở khu này:" ds={yen} />
+          <GoiY loai="nhieu" ten={truong ? "Nên học thể dục, sinh hoạt" : "Nên đóng cửa cho đỡ ồn"} phu="Những giờ ồn nhất ở khu này:" ds={on} />
         </div>
 
         <section className={s.trang__khung}>
-          <h2>Số chuyến theo từng giờ</h2>
+          <h2>Số chuyến theo từng giờ, ngày {vietNgay(ngay)}</h2>
           <div className={l.lich__bieu}>
             {[0, 12].map((dau) => (
               <figure key={dau}>
@@ -97,7 +106,7 @@ export default function TrangLichBay() {
                   aria-label={dem.slice(dau, dau + 12).map((so, i) => `${dau + i}h ${so} chuyến`).join(", ")}>
                   {dem.slice(dau, dau + 12).map((so, i) => (
                     <g key={i} transform={`translate(${i * 31} 0)`}>
-                      {Math.floor(phutNay/60) === dau + i && <rect width={31} height={nhieuNhat * 27 + 34} rx={8} className={l["lich__gio-nay"]} />}
+                      {phutNay !== null && Math.floor(phutNay / 60) === dau + i && <rect width={31} height={nhieuNhat * 27 + 34} rx={8} className={l["lich__gio-nay"]} />}
                       {Array.from({ length: so }, (_, k) => (
                         <path key={k} transform={`translate(3 ${(nhieuNhat - k - 1) * 27 + 2}) scale(1.04)`} className={l["lich__may-bay"]}
                           d="M21 15v-2l-8-5V3.500a1.500 1.500 0 0 0-3 0V8l-8 5v2l8-2.500V18l-2 1.500V21l3.500-1 3.500 1v-1.500L13 18v-5.500z" />
@@ -110,7 +119,7 @@ export default function TrangLichBay() {
               </figure>
             ))}
           </div>
-          <p>Mỗi hình máy bay là một chuyến. Cột tô vàng là giờ mô phỏng 09:00.</p>
+          <p>Mỗi hình máy bay là một chuyến. Cột tô vàng là giờ hiện tại.</p>
         </section>
 
         <section className={s.trang__khung}>
@@ -132,8 +141,9 @@ export default function TrangLichBay() {
               </tbody>
             </table>
           </div>
-          <p>Lịch có thể đổi do gió, thời tiết hoặc trễ chuyến.</p>
+          <p>Lịch giả lập, ngày nào cũng dùng chung một mẫu. Lịch thật có thể đổi do gió, thời tiết hoặc trễ chuyến.</p>
         </section>
+        </>}
       </div>
     </>
   );

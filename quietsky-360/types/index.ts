@@ -9,10 +9,6 @@ export interface TramDo {
   ten: string;
   loai: LoaiKhu;
   viTri: [number, number];
-  trangThai: TrangThaiTram;
-  nenNgay: number;
-  nenDem: number;
-  mucMayBay: number;
 }
 
 export interface SoDo {
@@ -81,6 +77,7 @@ export interface PhuongAn {
   boPhan: BoPhan;
   gia: number;
   theoM2: boolean;
+  khoang: string;
   rMoi: number;
 }
 

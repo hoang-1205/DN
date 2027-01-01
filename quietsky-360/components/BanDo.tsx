@@ -3,33 +3,38 @@
 import type { Circle, Map as BanDoLeaflet, Marker } from "leaflet";
 import { useEffect, useRef, useState } from "react";
 import { DS_TRAM, SAN_BAY } from "@/data/tram";
-import { mucHienTai, xepMuc } from "@/lib/thong-ke";
-import Link from 'next/link';
-import type {BanDoProps} from '@/types';
-import {DEMO_DATE,mauTaiThoiDiem} from '@/lib/demo-data';
-import {dongHoMoPhong,hienThoiDiem} from '@/lib/thoi-gian';
+import { gonDb, mucHienTai, xepMuc } from "@/lib/thong-ke";
 import s from "./BanDo.module.scss";
+import CuaSoTram from "./CuaSoTram";
 
+interface Props {
+  gio: number;
+  chon: string;
+  tramMat: string; // mã các trạm mất kết nối, cách nhau dấu phẩy
+  doi: (id: string) => void;
+}
 
 // Ảnh nền chụp từ OpenStreetMap, có sẵn trong web nên mất mạng vẫn thấy bản đồ
 const ANH_NEN = "/ban-do-long-thanh.jpg";
 const VUNG: [[number, number], [number, number]] = [[10.600039, 106.860065], [10.919955, 107.18502]];
 
-export default function BanDo({ gio, chon, doi,ngay=DEMO_DATE }: BanDoProps) {
+export default function BanDo({ gio, chon, tramMat, doi }: Props) {
   const khung = useRef<HTMLDivElement>(null);
   const banDo = useRef<BanDoLeaflet | null>(null);
   const lop = useRef<Map<string, { vong: Circle; nhan: Marker }>>(new Map());
   const veDau = useRef<() => void>(() => {});
-  const [mo,setMo]=useState(false);
-  const {sample}=mauTaiThoiDiem(chon,dongHoMoPhong(ngay,gio*60));
-  const tram=DS_TRAM.find(t=>t.id===chon);
   const [san, setSan] = useState(false);
+  const [dangMo, setDangMo] = useState<string | null>(null);
 
   // Leaflet cần window nên chỉ tải trên trình duyệt
   useEffect(() => {
     let con = true;
     let doiCo: ResizeObserver | null = null;
     const dsLop = lop.current;
+    const bam = (id: string) => {
+      doi(id);
+      setDangMo(id);
+    };
     import("leaflet").then((L) => {
       if (!con || !khung.current) return;
       const map = L.map(khung.current, {
@@ -66,25 +71,25 @@ export default function BanDo({ gio, chon, doi,ngay=DEMO_DATE }: BanDoProps) {
         icon: L.divIcon({ className: "nhan-tram nhan-tram--san-bay", html: "<b>Sân bay</b>", iconSize: [84, 30], iconAnchor: [38, -14] }),
       }).addTo(map);
       DS_TRAM.forEach((t) => {
-        const db = mucHienTai(t.id, gio,ngay);
-        const mat = db===null;
+        const db = mucHienTai(t.id, gio);
+        const mat = tramMat.split(",").includes(t.id);
         const vong = L.circle(t.viTri, {
           radius: 1500,
-          className: `vung-on vung-on--${mat ? "mat-ket-noi" : xepMuc(db??0)}`,
+          className: `vung-on vung-on--${mat ? "mat-ket-noi" : xepMuc(db)}`,
         }).addTo(map);
         const nhan = L.marker(t.viTri, {
           title: t.ten,
           alt: t.ten,
           icon: L.divIcon({
             className: "nhan-tram",
-            html: `<b>${mat ? "?" : db?.toFixed(0)}</b><span>${t.ten}</span>`,
+            html: `<b>${mat ? "?" : gonDb(db)}</b><span>${t.ten}</span>`,
             iconSize: [48, 48],
             iconAnchor: [24, 15],
           }),
         }).addTo(map);
-        vong.on("click", () => {doi(t.id);setMo(true);});
-        nhan.on("click", () => {doi(t.id);setMo(true);});
-        nhan.on("keypress", (e) => {if(e.originalEvent.key === "Enter"){doi(t.id);setMo(true);}});
+        vong.on("click", () => bam(t.id));
+        nhan.on("click", () => bam(t.id));
+        nhan.on("keypress", (e) => e.originalEvent.key === "Enter" && bam(t.id));
         dsLop.set(t.id, { vong, nhan });
       });
       banDo.current = map;
@@ -98,7 +103,7 @@ export default function BanDo({ gio, chon, doi,ngay=DEMO_DATE }: BanDoProps) {
       banDo.current = null;
       dsLop.clear();
     };
-  }, [gio, doi,ngay]);
+  }, [gio, doi, tramMat]);
 
   useEffect(() => {
     if (!san) return;
@@ -111,14 +116,11 @@ export default function BanDo({ gio, chon, doi,ngay=DEMO_DATE }: BanDoProps) {
 
   return (
     <div className={s["ban-do"]}>
-      <div ref={khung} className={s["ban-do__khung"]} role="region" aria-label="Bản đồ mức ồn mô phỏng" />
-      {mo&&<aside role="dialog" aria-label="Thông tin trạm" className={s['ban-do__thong-tin']}>
-        <button type="button" onClick={()=>setMo(false)} aria-label="Đóng thông tin trạm">Đóng</button>
-        <strong>{tram?.ten}</strong>
-        {sample&&sample.timestamp.startsWith(ngay)?<><p>LAeq: {sample.laeqDb.toFixed(1)} dBA (mô phỏng)</p><p>Mẫu lúc {hienThoiDiem(sample.timestamp)}</p></>:<p>Chưa có dữ liệu</p>}
-        <Link href="/theo-doi">Xem chi tiết</Link><Link href="/giai-phap">Tìm giải pháp</Link>
-      </aside>}
-      <button type="button" className={s["ban-do__ve-dau"]} onClick={() => veDau.current()}>Xem hết các khu</button>
+      <div className={s["ban-do__hop"]}>
+        <div ref={khung} className={s["ban-do__khung"]} role="region" aria-label="Bản đồ mức ồn mô phỏng" />
+        {dangMo !== chon && <button type="button" className={s["ban-do__ve-dau"]} onClick={() => veDau.current()}>Xem hết các khu</button>}
+      </div>
+      {dangMo === chon && <CuaSoTram tramId={dangMo} gio={gio} matKetNoi={tramMat.split(",").includes(dangMo)} dong={() => setDangMo(null)} />}
     </div>
   );
 }

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {DEMO_DATE,DEMO_READINGS,DEMO_DATES,mauTaiThoiDiem} from '../lib/demo-data';
 import {laySoDo,mucHienTai,xepMuc} from '../lib/thong-ke';
 import {dongHoMoPhong,gioVietNam,phutVietNam} from '../lib/thoi-gian';
-import {chuyenQuaKhu,demTheoGio,xepGioTheoLAeq} from '../lib/lich-bay';
-import {PHAN_CHUAN,PHUONG_AN_CHUAN,PHAN_MAC_DINH} from '../data/vat-lieu';
+import {chuyenQuaKhu,demTheoGio,xepGioTheoLaeq} from '../lib/lich-bay';
+import {KICH_BAN_CHUAN,PHUONG_AN,PHAN_MAC_DINH} from '../data/vat-lieu';
 import {simulateHome,optimizeBudget,compareVerification} from '../lib/cach-am';
 import {coMuaGio,layThoiTiet} from '../lib/thoi-tiet';
 import type {HoSoNha} from '../types';
@@ -47,14 +47,14 @@ test('offline boundary uses simulated clock, with old sample retained',()=>{
 test('date/station filtering distinguishes missing data and ranks noise independently of flights',()=>{
   assert.deepEqual(laySoDo('ST-LT-01','ngay',new Date(),'2030-01-01'),[]);
   assert.deepEqual(laySoDo('missing','ngay',new Date()),[]);
-  assert.equal(mucHienTai('missing',9),null);
+  assert.throws(()=>mucHienTai('missing',9),/Chưa có dữ liệu/);
   assert.deepEqual(chuyenQuaKhu('ST-LT-01','2030-01-01'),[]);
   for(const date of [DEMO_DATES[0],DEMO_DATE]){
     assert.equal(demTheoGio('ST-LT-01',date).reduce((a,b)=>a+b,0),chuyenQuaKhu('ST-LT-01',date).length);
-    const ranked=xepGioTheoLAeq('ST-LT-01',date);
+    const ranked=xepGioTheoLaeq('ST-LT-01',date);
     assert.ok(ranked.every((r,i)=>!i||r.laeq>=ranked[i-1].laeq));
   }
-  const ranked=xepGioTheoLAeq('ST-LT-01');
+  const ranked=xepGioTheoLaeq('ST-LT-01',DEMO_DATE);
   const six=ranked.find(r=>r.gio===6)!,nine=ranked.find(r=>r.gio===9)!;
   assert.equal(six.soChuyen,1);assert.equal(nine.soChuyen,0);
   assert.equal(six.laeq.toFixed(2),'58.16');assert.equal(nine.laeq.toFixed(2),'69.09');
@@ -62,12 +62,12 @@ test('date/station filtering distinguishes missing data and ranks noise independ
 });
 
 test('standard benchmark and both catalogs obey every requested budget',()=>{
-  const home:HoSoNha={loai:'nha-o',mucOnNgoai:75,nguon:'mo-phong',phan:PHAN_CHUAN};
-  const before=simulateHome(home),result=optimizeBudget(home,5e6,PHUONG_AN_CHUAN).totNhat;
+  const home:HoSoNha={loai:'nha-o',mucOnNgoai:75,nguon:'mo-phong',phan:KICH_BAN_CHUAN.phan};
+  const before=simulateHome(home),result=optimizeBudget(home,5e6,PHUONG_AN).totNhat;
   assert.equal(before.rTongHop.toFixed(2),'28.58');assert.equal(before.yeuNhat,'khe');
   assert.equal(result.chiPhi,3650000);assert.equal(result.tienDu,1350000);assert.equal(result.tangR.toFixed(1),'12.4');
   for(const budget of [0,500000,5000000,10000000]){
-    for(const value of [optimizeBudget(home,budget,PHUONG_AN_CHUAN),optimizeBudget({...home,phan:PHAN_MAC_DINH['truong-hoc']},budget)]){
+    for(const value of [optimizeBudget(home,budget,PHUONG_AN),optimizeBudget({...home,loai:'truong-hoc',phan:PHAN_MAC_DINH['truong-hoc']},budget,PHUONG_AN)]){
       assert.ok(value.totNhat.chiPhi<=budget);assert.equal(value.totNhat.tienDu,budget-value.totNhat.chiPhi);
       if(budget===0)assert.deepEqual(value.totNhat.phuongAn,[]);
     }
