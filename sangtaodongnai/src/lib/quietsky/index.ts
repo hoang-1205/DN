@@ -27,6 +27,7 @@ export type {
   FlightSchedule,
   FlightStatistics,
   HomeModel,
+  HourlyFlightNoiseEntry,
   HourlyFlightStat,
   HourlyNoiseStat,
   NoiseLevelColor,
@@ -34,6 +35,9 @@ export type {
   NoiseReading,
   NoiseStation,
   NoiseStatistics,
+  QuietFlightAnalysisOptions,
+  QuietFlightAnalysisResult,
+  QuietFlightAudience,
   ReadingQualityFlag,
   Recommendation,
   RecommendationCategory,
@@ -100,8 +104,10 @@ export {
 // 6. QuietFlight - Lịch bay mô phỏng
 export {
   QUIETFLIGHT_DISCLAIMER_VI,
+  analyzeQuietFlightHours,
   getFlightStatistics,
   getFlightsByArea,
+  getFlightsByDate,
   getFlightsByHour
 } from "./flights";
 
@@ -119,7 +125,7 @@ export {
   getMaterialById,
   getMaterialsByComponentType
 } from "./data/materials";
-export { DEFAULT_UPGRADE_CATALOG } from "./data/upgrades";
+export { BENCHMARK_UPGRADE_CATALOG, DEFAULT_UPGRADE_CATALOG } from "./data/upgrades";
 export {
   SIMULATED_STATIONS,
   generateSimulatedStations,

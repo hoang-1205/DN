@@ -6,9 +6,11 @@ import { DS_TRAM, timTram } from "@/data/tram";
 import { KICH_BAN_CHUAN, PHAN_MAC_DINH, PHUONG_AN, taoPhan, TEN_BO_PHAN, VAT_LIEU } from "@/data/vat-lieu";
 import { useNguoiDung } from "@/lib/auth";
 import { optimizeBudget, simulateHome, tinhGia } from "@/lib/cach-am";
+import { vietNgay } from "@/lib/gio";
 import { useKhuVuc } from "@/lib/khu-vuc";
+import { useNgay } from "@/lib/ngay";
 import { luuNha, useNhaDaLuu } from "@/lib/nha";
-import { dinhDangSo, mucOnNhatNgay } from "@/lib/thong-ke";
+import { dinhDangSo, mucOnNgoaiGiaiPhap, mucOnNhatNgay } from "@/lib/thong-ke";
 import type { BoPhan, HoSoNha, LoaiCongTrinh, ToHop, Nguon } from "@/types";
 import DauTrang from "./DauTrang";
 import f from "./Form.module.scss";
@@ -49,6 +51,7 @@ export default function TrangGiaiPhap() {
   const nguoiDung = useNguoiDung();
   const {home:daLuu,error:loiTaiNha} = useNhaDaLuu(nguoiDung?.email);
   const [khu, setKhu] = useKhuVuc();
+  const [ngay] = useNgay();
   const dau = useRef<HTMLDivElement>(null);
   const [buoc, setBuoc] = useState(0);
   const [loai, setLoai] = useState<LoaiCongTrinh>("nha-o");
@@ -59,16 +62,20 @@ export default function TrangGiaiPhap() {
   const [tienChu, setTienChu] = useState(TIEN_MAC_DINH);
   const [thongBao, setThongBao] = useState("");
 
-  const ngoai = tuNhap === null ? Math.round(mucOnNhatNgay(khu)) : Number(tuNhap);
+  const mucNgay = tuNhap === null ? mucOnNhatNgay(khu, ngay) : null;
+  const ngoaiGiaiPhap = mucOnNgoaiGiaiPhap(khu, ngay, tuNhap);
+  const ngoai = ngoaiGiaiPhap ?? Number.NaN;
   const nganSach = Number(tienChu);
   const loiNha =
-    tuNhap !== null && (tuNhap === "" || !(ngoai >= 30 && ngoai <= 120))
-      ? "Mức ồn ngoài nhà cần từ 30 đến 120 dBA."
-      : phan.some((p) => p.boPhan !== "khe" && !(p.dienTich > 0 && p.dienTich <= 1000))
-        ? "Diện tích cần lớn hơn 0 và không quá 1.000 m²."
-        : phan.some((p) => p.boPhan === "khe" && !(p.dienTich >= 0.0001 && p.dienTich <= 1))
-          ? "Khe hở cần từ 1 đến 10.000 cm²."
-          : null;
+    tuNhap === null && ngoaiGiaiPhap === null
+      ? `Chưa có dữ liệu mô phỏng cho ngày ${vietNgay(ngay)}. Hãy chọn ngày có dữ liệu hoặc tự nhập mức ồn ngoài nhà.`
+      : tuNhap !== null && (tuNhap === "" || !(ngoai >= 30 && ngoai <= 120))
+        ? "Mức ồn ngoài nhà cần từ 30 đến 120 dBA."
+        : phan.some((p) => p.boPhan !== "khe" && !(p.dienTich > 0 && p.dienTich <= 1000))
+          ? "Diện tích cần lớn hơn 0 và không quá 1.000 m²."
+          : phan.some((p) => p.boPhan === "khe" && !(p.dienTich >= 0.0001 && p.dienTich <= 1))
+            ? "Khe hở cần từ 1 đến 10.000 cm²."
+            : null;
   const loiTien = tienChu === "" || !Number.isFinite(nganSach) || nganSach<0 ? "Ngân sách phải là số từ 0 đồng trở lên." : null;
 
   const nha: HoSoNha = { loai, mucOnNgoai: ngoai, phan, nguon: tuNhap === null ? "mo-phong" : nguonNhap };
@@ -176,14 +183,23 @@ export default function TrangGiaiPhap() {
         Bên ngoài ồn cỡ nào?
         <select className={f.form__nhap} value={tuNhap === null ? khu : TU_NHAP}
           onChange={(e) => {
-            if (e.target.value === TU_NHAP) {setNguonNhap('nhap-tay');return setTuNhap(String(ngoai));}
+            if (e.target.value === TU_NHAP) {setNguonNhap('nhap-tay');return setTuNhap(Number.isFinite(ngoai) ? String(ngoai) : "");}
             setTuNhap(null);
             setKhu(e.target.value);
           }}>
-          {DS_TRAM.map((t) => <option key={t.id} value={t.id}>Như ở {t.ten} ({mucOnNhatNgay(t.id).toFixed(0)} dBA)</option>)}
+          {DS_TRAM.map((t) => {
+            const db = mucOnNhatNgay(t.id, ngay);
+            return <option key={t.id} value={t.id}>Như ở {t.ten} ({db === null ? "chưa có dữ liệu" : `${db.toFixed(0)} dBA`})</option>;
+          })}
           <option value={TU_NHAP}>Tôi tự nhập số</option>
         </select>
-        {tuNhap === null && <span className={f["form__goi-y"]}>Lấy giờ ồn nhất trong ngày ở {timTram(khu).ten}, số mô phỏng.</span>}
+        {tuNhap === null && (
+          <span className={f["form__goi-y"]}>
+            {mucNgay === null
+              ? `Ngày ${vietNgay(ngay)} chưa có dữ liệu mô phỏng ở ${timTram(khu).ten}.`
+              : `Lấy giờ ồn nhất ngày ${vietNgay(ngay)} ở ${timTram(khu).ten}, số mô phỏng.`}
+          </span>
+        )}
       </label>
       {tuNhap !== null && (
         <label className={f.form__o}>

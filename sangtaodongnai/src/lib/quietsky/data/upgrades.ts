@@ -140,3 +140,17 @@ export const DEFAULT_UPGRADE_CATALOG: readonly UpgradeOption[] = [
     acousticSourceNote: "Giá trị giả định minh họa cho vòng sơ khảo."
   }
 ] as const;
+
+/**
+ * Danh mục nâng cấp RIÊNG cho kịch bản kiểm thử chuẩn theo đặc tả QuietSky 360:
+ * - Bịt khe cơ bản: 150.000đ (R sau cải tạo = 45 dB).
+ * - Thay cửa sổ kính hộp: 1.750.000đ/m² (R sau cải tạo = 35 dB).
+ *
+ * Tham chiếu trực tiếp từ DEFAULT_UPGRADE_CATALOG để không khai báo trùng đơn giá/hệ số,
+ * đồng thời tách bạch kịch bản chuẩn khỏi danh mục mở rộng (8 giải pháp).
+ */
+export const BENCHMARK_UPGRADE_CATALOG: readonly UpgradeOption[] =
+  DEFAULT_UPGRADE_CATALOG.filter(
+    (option) =>
+      option.id === "upg_gap_seal_basic" || option.id === "upg_window_double_glazed"
+  );

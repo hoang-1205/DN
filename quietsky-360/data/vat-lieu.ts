@@ -15,8 +15,7 @@ export const VAT_LIEU: VatLieu[] = [
   { id: "gach-mong", ten: "Tường gạch mỏng 10 cm", boPhan: "tuong", r: r("wall_brick_100") },
   { id: "vach-ton", ten: "Vách tôn, vách nhẹ", boPhan: "tuong", r: r("wall_light_partition") },
   { id: "be-tong", ten: "Mái bê tông", boPhan: "mai", r: r("roof_concrete_slab") },
-  // Mái ngói chưa có trong danh mục chung, tạm giả định riêng
-  { id: "ngoi", ten: "Mái ngói có trần", boPhan: "mai", r: 35 },
+  { id: "ngoi", ten: "Mái ngói có trần", boPhan: "mai", r: r("roof_tile_ceiling") },
   { id: "ton", ten: "Mái tôn", boPhan: "mai", r: r("roof_metal_bare") },
   { id: "kinh-don", ten: "Kính đơn mỏng", boPhan: "cua-so", r: r("window_single_glass") },
   { id: "kinh-day", ten: "Kính dán, khung có gioăng", boPhan: "cua-so", r: r("window_laminated_sealed") },

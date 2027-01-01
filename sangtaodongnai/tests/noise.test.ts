@@ -251,4 +251,61 @@ describe("QuietMap / QuietLive / QuietTime - Thống kê tiếng ồn (noise)", 
     expect(largeStats.validSampleCount).toBe(20_000);
     expect(largeStats.lmaxDb).toBe(84);
   });
+
+  it("đếm đúng các mẫu biên bằng 65 dBA (Bình Sơn 11:00, Lộc An 17:45, Cẩm Đường 19:45) và hỗ trợ lọc theo ngày", () => {
+    const readings30d = generateSimulatedNoiseReadings(20261231, {
+      referenceEndDate: "2026-12-31",
+      days: 30
+    });
+
+    const boundaryCases: Array<{ stationId: string; timestamp: string; hour: number }> = [
+      { stationId: "ST-LT-01", timestamp: "2026-12-31T11:00:00+07:00", hour: 11 },
+      { stationId: "ST-LT-02", timestamp: "2026-12-31T17:45:00+07:00", hour: 17 },
+      { stationId: "ST-LT-04", timestamp: "2026-12-31T19:45:00+07:00", hour: 19 }
+    ];
+
+    for (const tc of boundaryCases) {
+      const sample = readings30d.find(
+        (r) => r.stationId === tc.stationId && r.timestamp === tc.timestamp
+      );
+      expect(sample).toBeDefined();
+      expect(sample!.laeqDb).toBe(65);
+      expect(sample!.qualityFlag).toBe("valid");
+
+      // Kiểm tra đơn lẻ mẫu đúng 65 dBA phải được tính là đạt ngưỡng (>= 65)
+      const singleStats = getNoiseStatistics([sample!]);
+      expect(singleStats.exceedanceCount).toBe(1);
+
+      // Kiểm tra lọc theo trạm và ngày khớp giữa thống kê tổng ngày và tổng các giờ
+      const dayStats = getNoiseStatistics(readings30d, {
+        stationId: tc.stationId,
+        date: "2026-12-31"
+      });
+      const hourlyStats = getHourlyStatistics(readings30d, {
+        stationId: tc.stationId,
+        date: "2026-12-31"
+      });
+      const sumHourlyExceedance = hourlyStats.reduce((sum, h) => sum + h.exceedanceCount, 0);
+      expect(dayStats.exceedanceCount).toBe(sumHourlyExceedance);
+      expect(hourlyStats[tc.hour].exceedanceCount).toBeGreaterThanOrEqual(1);
+    }
+
+    // Lọc khoảng ngày qua ranh giới tháng/năm
+    const rangeStats = getDailyStatistics(readings30d, {
+      stationId: "ST-LT-01",
+      startDate: "2026-12-25",
+      endDate: "2026-12-31"
+    });
+    expect(rangeStats).toHaveLength(7);
+    expect(rangeStats[0].date).toBe("2026-12-25");
+    expect(rangeStats[6].date).toBe("2026-12-31");
+
+    // Ngày không có dữ liệu trả về insufficient_data
+    const missingDay = getNoiseStatistics(readings30d, {
+      stationId: "ST-LT-01",
+      date: "2027-01-05"
+    });
+    expect(missingDay.status).toBe("insufficient_data");
+    expect(missingDay.laeqDb).toBeNull();
+  });
 });

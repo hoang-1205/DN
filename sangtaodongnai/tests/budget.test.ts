@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   BENCHMARK_HOME_SCENARIO,
+  BENCHMARK_UPGRADE_CATALOG,
+  DEFAULT_UPGRADE_CATALOG,
   METAL_ROOF_HOME_SCENARIO,
   RECOMMENDATIONS_CATALOG,
   SCHOOL_CLASSROOM_SCENARIO,
@@ -233,5 +235,33 @@ describe("QuietBudget - Tối ưu giải pháp cách âm theo ngân sách (budge
     expect(() =>
       optimizeBudget(METAL_ROOF_HOME_SCENARIO, 1_000_000, candidates, { maxCandidates: 0 })
     ).toThrow(RangeError);
+  });
+
+  it("tách biệt danh mục kịch bản chuẩn (BENCHMARK_UPGRADE_CATALOG) với danh mục mở rộng và kiểm thử đủ các mức ngân sách", () => {
+    expect(BENCHMARK_UPGRADE_CATALOG).toHaveLength(2);
+    expect(DEFAULT_UPGRADE_CATALOG.length).toBeGreaterThan(BENCHMARK_UPGRADE_CATALOG.length);
+
+    const benchmarkUpgrades = buildUpgrades(BENCHMARK_HOME_SCENARIO, BENCHMARK_UPGRADE_CATALOG);
+    const benchmarkResult = optimizeBudget(BENCHMARK_HOME_SCENARIO, 5_000_000, benchmarkUpgrades);
+    expect(benchmarkResult.bestPlan.totalCostVnd).toBe(3_650_000);
+    expect(benchmarkResult.bestPlan.remainingBudgetVnd).toBe(1_350_000);
+    expect(benchmarkResult.bestPlan.improvementDb).toBeCloseTo(12.44, 2);
+
+    // Kiểm tra đầy đủ 7 mốc ngân sách cho nhà ở, trường học và nhà mái tôn
+    const budgets = [0, 150_000, 500_000, 1_000_000, 5_000_000, 10_000_000, 50_000_000];
+    for (const scenario of [BENCHMARK_HOME_SCENARIO, SCHOOL_CLASSROOM_SCENARIO, METAL_ROOF_HOME_SCENARIO]) {
+      let prevGain = -1;
+      for (const budget of budgets) {
+        const res = optimizeBudget(scenario, budget);
+        expect(res.bestPlan.totalCostVnd).toBeLessThanOrEqual(budget);
+        expect(res.bestPlan.remainingBudgetVnd).toBe(budget - res.bestPlan.totalCostVnd);
+        expect(res.bestPlan.improvementDb).toBeGreaterThanOrEqual(prevGain);
+        if (budget === 0) {
+          expect(res.bestPlan.selectedUpgrades).toHaveLength(0);
+          expect(res.zeroBudgetTips.length).toBeGreaterThan(0);
+        }
+        prevGain = res.bestPlan.improvementDb;
+      }
+    }
   });
 });

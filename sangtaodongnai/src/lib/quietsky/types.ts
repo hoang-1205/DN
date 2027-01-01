@@ -381,6 +381,68 @@ export interface FlightStatistics {
   disclaimerVi: string;
 }
 
+/** Nhóm đối tượng sử dụng gợi ý khung giờ QuietFlight */
+export type QuietFlightAudience = "residential" | "school";
+
+/** Dữ liệu tổng hợp theo từng giờ cho QuietFlight: tách riêng mức ồn LAeq và số chuyến bay */
+export interface HourlyFlightNoiseEntry {
+  hour: number;
+  hourLabel: string;
+  laeqDb: number;
+  lmaxDb: number | null;
+  sampleCount: number;
+  flightCount: number;
+  departures: number;
+  arrivals: number;
+}
+
+/** Tùy chọn phân tích khung giờ yên/ồn cho QuietFlight */
+export interface QuietFlightAnalysisOptions {
+  /** Mã trạm/khu vực (ví dụ "ST-LT-01") */
+  stationId: string;
+  /** Ngày cần phân tích theo giờ Việt Nam (YYYY-MM-DD). Bỏ trống để lấy toàn bộ dữ liệu đầu vào */
+  date?: string;
+  /** Đối tượng gợi ý: người dân (06h-22h) hoặc trường học (07h-17h) */
+  audience?: QuietFlightAudience;
+  /** Giờ bắt đầu tùy chỉnh (0..23, bao gồm) */
+  startHour?: number;
+  /** Giờ kết thúc tùy chỉnh (1..24, không bao gồm) */
+  endHour?: number;
+  /** Thời điểm tham chiếu ISO để tìm chuyến bay tiếp theo */
+  referenceTimeIso?: string;
+  /** Số khung giờ yên/ồn nhất cần trích xuất (mặc định 3) */
+  topCount?: number;
+}
+
+/** Kết quả phân tích QuietFlight dựa trên LAeq mô phỏng (không suy ra dB từ số chuyến bay) */
+export interface QuietFlightAnalysisResult {
+  status: "ok" | "insufficient_data";
+  stationId: string;
+  date: string | null;
+  audience: QuietFlightAudience;
+  hourRange: { startHour: number; endHour: number };
+  /** Toàn bộ các giờ có dữ liệu LAeq hợp lệ trong khung giờ xét, sắp xếp từ yên nhất đến ồn nhất */
+  rankedHours: HourlyFlightNoiseEntry[];
+  /** Các khung giờ yên nhất (xếp theo LAeq thấp nhất) */
+  quietestHours: HourlyFlightNoiseEntry[];
+  /** Các khung giờ ồn nhất (xếp theo LAeq cao nhất) */
+  noisiestHours: HourlyFlightNoiseEntry[];
+  /** Thống kê lịch bay tách riêng khỏi mức ồn */
+  totalFlights: number;
+  departures: number;
+  arrivals: number;
+  nextFlight: FlightSchedule | null;
+  recommendationsVi: {
+    quietTitleVi: string;
+    quietSummaryVi: string;
+    noisyTitleVi: string;
+    noisySummaryVi: string;
+  };
+  timezone: "Asia/Ho_Chi_Minh";
+  dataSource: DataSource;
+  disclaimerVi: string;
+}
+
 /** Phân loại nhóm gợi ý thực tế */
 export type RecommendationCategory =
   | "metal_roof"

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  BENCHMARK_HOME_SCENARIO,
+  BENCHMARK_UPGRADE_CATALOG,
   DEMO_VERIFICATION_SCENARIO,
+  SCHOOL_CLASSROOM_SCENARIO,
+  buildUpgrades,
   compareBeforeAfter,
+  optimizeBudget,
+  simulateHome,
   verifyImprovement
 } from "../src/lib/quietsky";
 
@@ -104,5 +110,40 @@ describe("QuietVerify - Đối chiếu trước và sau cải tạo (verificatio
 
     const demoResult = verifyImprovement(DEMO_VERIFICATION_SCENARIO);
     expect(demoResult.disclaimerVi).toContain("kịch bản minh họa độc lập");
+  });
+
+  it("nối luồng QuietTwin -> QuietBudget -> QuietVerify và tính lại khi thay đổi hồ sơ hoặc kết quả không đổi", () => {
+    const twin1 = simulateHome(BENCHMARK_HOME_SCENARIO);
+    const budget1 = optimizeBudget(
+      BENCHMARK_HOME_SCENARIO,
+      5_000_000,
+      buildUpgrades(BENCHMARK_HOME_SCENARIO, BENCHMARK_UPGRADE_CATALOG)
+    );
+    const verify1 = compareBeforeAfter(
+      { outdoorDb: BENCHMARK_HOME_SCENARIO.outdoorNoiseDb, indoorDb: twin1.estimatedIndoorNoiseDb },
+      {
+        outdoorDb: BENCHMARK_HOME_SCENARIO.outdoorNoiseDb,
+        indoorDb: twin1.estimatedIndoorNoiseDb - 10
+      },
+      budget1.bestPlan.improvementDb,
+      "simulated"
+    );
+    expect(verify1.predictedImprovementDb).toBeCloseTo(12.44, 2);
+    expect(verify1.actualImprovementDb).toBe(10);
+    expect(verify1.absoluteErrorDb).toBeCloseTo(2.44, 2);
+
+    // Đổi hồ sơ sang trường học -> dự báo và sai lệch phải thay đổi theo hồ sơ mới
+    const twin2 = simulateHome(SCHOOL_CLASSROOM_SCENARIO);
+    const budget2 = optimizeBudget(SCHOOL_CLASSROOM_SCENARIO, 5_000_000);
+    const verify2 = compareBeforeAfter(
+      { outdoorDb: SCHOOL_CLASSROOM_SCENARIO.outdoorNoiseDb, indoorDb: twin2.estimatedIndoorNoiseDb },
+      { outdoorDb: SCHOOL_CLASSROOM_SCENARIO.outdoorNoiseDb, indoorDb: twin2.estimatedIndoorNoiseDb },
+      budget2.bestPlan.improvementDb,
+      "simulated"
+    );
+    expect(verify2.predictedImprovementDb).toBe(budget2.bestPlan.improvementDb);
+    expect(verify2.actualImprovementDb).toBe(0);
+    expect(verify2.relativeStatus).toBe("unchanged");
+    expect(verify2.predictedImprovementDb).not.toBe(verify1.predictedImprovementDb);
   });
 });

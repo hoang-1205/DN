@@ -21,7 +21,7 @@ export function stationRows() {
       lat:station.latitude,lon:station.longitude,laeqDba:last.laeqDb,maxDba:last.lmaxDb,
       observedAt:last.timestamp,intervalSeconds:last.durationSeconds,source:'simulation',
       quality:last.qualityFlag==='valid'?'valid':'wind',
-      status:getStationStatus(station,new Date().toISOString()),
+      status:getStationStatus(station,DEMO_END),
       method:'Kịch bản Trúc ngày '+DEMO_DATE,locationNote:'Tọa độ mô phỏng, không phải trạm thật'};
   });
 }

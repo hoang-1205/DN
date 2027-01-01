@@ -1,4 +1,4 @@
-import {getHourlyStatistics,getDailyStatistics,calculateLAeq,getNoiseLevel} from '@quietsky/noise';
+import {getHourlyStatistics,getDailyStatistics,calculateLAeq,getNoiseLevel,getVietnamDateTimeParts} from '@quietsky/noise';
 import {DEMO_READINGS,DEMO_DATE,DEMO_END} from './demo-data';
 import {gioViet} from './gio';
 import {coDuLieuNgay} from './ngay';
@@ -26,11 +26,18 @@ export function laySoDo(stationId:string,period:KyXem,luc:Date,ngay:string=DEMO_
   if(!coDuLieuNgay(ngay))return [];
   const readings=DEMO_READINGS.filter(r=>r.stationId===stationId);
   if(period==='gio'){
-    const dau=ngay+'T'+String(gioViet(luc)).padStart(2,'0')+':';
-    return readings.filter(r=>r.timestamp.startsWith(dau)&&r.qualityFlag==='valid')
-      .map(r=>({nhan:r.timestamp.slice(11,16),laeq:r.laeqDb,lmax:r.lmaxDb,soLanVuot:datNguong(r.laeqDb)?1:0,durationSeconds:r.durationSeconds}));
+    const gio=gioViet(luc);
+    return readings.filter(r=>{
+      const dt=getVietnamDateTimeParts(r.timestamp);
+      return dt!==null&&dt.date===ngay&&dt.hour===gio&&r.qualityFlag==='valid'&&!r.isRainingOrWindy&&Number.isFinite(r.laeqDb)&&r.laeqDb>=0;
+    })
+      .map(r=>{
+        const dt=getVietnamDateTimeParts(r.timestamp)!;
+        const nhan=`${String(dt.hour).padStart(2,'0')}:${String(dt.minute).padStart(2,'0')}`;
+        return {nhan,laeq:r.laeqDb,lmax:r.lmaxDb,soLanVuot:datNguong(r.laeqDb)?1:0,durationSeconds:r.durationSeconds};
+      });
   }
-  if(period==='ngay')return getHourlyStatistics(readings.filter(r=>r.timestamp.startsWith(ngay)))
+  if(period==='ngay')return getHourlyStatistics(readings,{date:ngay})
     .filter(r=>r.laeqDb!==null&&r.lmaxDb!==null)
     .map(r=>({nhan:r.hourLabel,laeq:r.laeqDb!,lmax:r.lmaxDb!,soLanVuot:r.exceedanceCount,durationSeconds:r.sampleCount*900}));
   const tu=luiNgay(ngay,(period==='tuan'?7:30)-1);
@@ -48,11 +55,24 @@ export const dinhDangSo=(v:number,digits=1)=>v.toLocaleString('vi-VN',{minimumFr
 export const gonDb=(db:number)=>xepMuc(Math.round(db))===xepMuc(db)?String(Math.round(db)):dinhDangSo(db);
 // LAeq từng giờ của một ngày, giờ nào không có mẫu hợp lệ thì là null
 export function laeqTungGio(stationId:string,ngay:string=DEMO_DATE):(number|null)[] {
-  return getHourlyStatistics(DEMO_READINGS.filter(r=>r.stationId===stationId&&r.timestamp.startsWith(ngay))).map(r=>r.laeqDb);
+  return getHourlyStatistics(DEMO_READINGS,{stationId,date:ngay}).map(r=>r.laeqDb);
 }
 export function mucHienTai(stationId:string,hour:number):number {
   const result=laeqTungGio(stationId)[hour];
   if(result===null||result===undefined)throw new Error('Chưa có dữ liệu hợp lệ.');
   return result;
 }
-export const mucOnNhatNgay=(stationId:string)=>Math.max(...laySoDo(stationId,'ngay',new Date(DEMO_END)).map(r=>r.laeq));
+export function mucOnNhatNgay(stationId:string,ngay:string=DEMO_DATE):number|null {
+  const rows=laySoDo(stationId,'ngay',new Date(DEMO_END),ngay);
+  return rows.length?Math.max(...rows.map(r=>r.laeq)):null;
+}
+// Mức ồn ngoài nhà cho trang Giải pháp: ưu tiên số tự nhập, nếu không thì lấy giờ ồn nhất theo trạm và ngày đã chọn
+export function mucOnNgoaiGiaiPhap(stationId:string,ngay:string,tuNhap:string|null):number|null {
+  if(tuNhap!==null){
+    if(tuNhap.trim()==='')return null;
+    const v=Number(tuNhap);
+    return Number.isFinite(v)?v:null;
+  }
+  const muc=mucOnNhatNgay(stationId,ngay);
+  return muc===null?null:Math.round(muc);
+}
