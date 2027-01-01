@@ -35,9 +35,9 @@ function GoiY({ loai, ten, phu, ds }: { loai: "it" | "nhieu"; ten: string; phu: 
       <h2>{ten}</h2>
       <p>{phu}</p>
       <ul>
-        {ds.map((g) => (
+        {ds.length > 0 ? ds.map((g) => (
           <li key={g.gio}><strong>{g.gio}h đến {g.gio + 1}h</strong><span>{g.laeq.toFixed(0)} dBA</span><span>{g.soChuyen} chuyến</span></li>
-        ))}
+        )) : <li><strong>Chưa đủ dữ liệu</strong><span>Chưa có mẫu LAeq hợp lệ</span></li>}
       </ul>
       <p className={l["lich__ghi-chu"]}>Xếp theo mức ồn trung bình. Ít chuyến chưa chắc đã yên, vì còn tiếng xe cộ.</p>
     </section>

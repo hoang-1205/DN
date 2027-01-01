@@ -127,4 +127,37 @@ describe("QuietTwin - Mô phỏng âm học số (acoustics)", () => {
     };
     expect(() => simulateHome(oversizedHome)).toThrow(RangeError);
   });
+
+  it("chặn mã cấu kiện trùng (tránh cộng trùng diện tích) và giá trị vượt ngưỡng hợp lý", () => {
+    const duplicateIdHome: HomeModel = {
+      ...BENCHMARK_HOME_SCENARIO,
+      components: [
+        { id: "wall-1", type: "wall", label: "Tường 1", areaSqm: 10, soundReductionDb: 45 },
+        { id: "wall-1", type: "wall", label: "Tường trùng", areaSqm: 10, soundReductionDb: 45 }
+      ]
+    };
+    expect(() => simulateHome(duplicateIdHome)).toThrow(RangeError);
+
+    const hugeAreaHome: HomeModel = {
+      ...BENCHMARK_HOME_SCENARIO,
+      components: [
+        { id: "wall-huge", type: "wall", label: "Tường quá lớn", areaSqm: 200_000, soundReductionDb: 45 }
+      ]
+    };
+    expect(() => simulateHome(hugeAreaHome)).toThrow(RangeError);
+
+    const hugeRHome: HomeModel = {
+      ...BENCHMARK_HOME_SCENARIO,
+      components: [
+        { id: "wall-r", type: "wall", label: "Tường R quá lớn", areaSqm: 10, soundReductionDb: 200 }
+      ]
+    };
+    expect(() => simulateHome(hugeRHome)).toThrow(RangeError);
+
+    const hugeOutdoorHome: HomeModel = {
+      ...BENCHMARK_HOME_SCENARIO,
+      outdoorNoiseDb: 250
+    };
+    expect(() => simulateHome(hugeOutdoorHome)).toThrow(RangeError);
+  });
 });

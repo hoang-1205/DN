@@ -8,7 +8,7 @@ import {laeqTungGio} from './thong-ke';
 export const lichNgay=(ngay:string):ChuyenBay[]=>!coDuLieuNgay(ngay)?[]:generateSimulatedFlightSchedules(ngay).map(f=>{
   const time=getVietnamDateTimeParts(f.scheduledTime);
   if(!time)throw new Error('Lịch mô phỏng có thời gian không hợp lệ.');
-  return {ma:f.flightCode,hang:f.airline,phut:time.hour*60+Number(f.scheduledTime.slice(14,16)),
+  return {ma:f.flightCode,hang:f.airline,phut:time.hour*60+time.minute,
     chieu:f.operationType==='departure'?'cat-canh':'ha-canh',tramIds:f.affectedAreaIds};
 });
 export const LICH_BAY:ChuyenBay[]=lichNgay(DEMO_DATE);

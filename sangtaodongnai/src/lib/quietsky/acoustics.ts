@@ -17,6 +17,12 @@ const DEFAULT_COMPONENT_COLORS: Readonly<Record<ComponentType, string>> = {
 
 /** Giới hạn an toàn số cấu kiện trong một lần mô phỏng để tránh treo trình duyệt */
 export const MAX_BUILDING_COMPONENTS = 500;
+/** Giới hạn diện tích hợp lý của một cấu kiện (m²) */
+export const MAX_COMPONENT_AREA_SQM = 100_000;
+/** Giới hạn chỉ số cản âm hợp lý của một cấu kiện (dB) */
+export const MAX_SOUND_REDUCTION_DB = 150;
+/** Giới hạn mức ồn ngoài nhà hợp lý (dBA) */
+export const MAX_OUTDOOR_NOISE_DB = 160;
 
 export const QUIETTWIN_DISCLAIMER_VI =
   "Ước tính minh họa giản lược: Mô hình tính khả năng cản âm tổng hợp theo tỷ lệ năng lượng truyền âm trên diện tích. " +
@@ -50,22 +56,32 @@ export function validateComponents(components: readonly BuildingComponent[]): vo
     );
   }
 
+  const seenIds = new Set<string>();
+
   for (let i = 0; i < components.length; i++) {
     const comp = components[i];
     if (!comp || typeof comp.id !== "string" || comp.id.trim() === "") {
       throw new RangeError(`Cấu kiện tại vị trí ${i} thiếu mã định danh (id).`);
     }
+    const normalizedId = comp.id.trim();
+    if (seenIds.has(normalizedId)) {
+      throw new RangeError(
+        `Phát hiện mã cấu kiện bị trùng ("${normalizedId}"), không được cộng trùng diện tích.`
+      );
+    }
+    seenIds.add(normalizedId);
+
     assertFiniteNumber(comp.areaSqm, `components[${i}].areaSqm`);
     assertFiniteNumber(comp.soundReductionDb, `components[${i}].soundReductionDb`);
 
-    if (comp.areaSqm <= 0) {
+    if (comp.areaSqm <= 0 || comp.areaSqm > MAX_COMPONENT_AREA_SQM) {
       throw new RangeError(
-        `Diện tích của cấu kiện "${comp.label || comp.id}" phải lớn hơn 0 m² (nhận được: ${comp.areaSqm}).`
+        `Diện tích của cấu kiện "${comp.label || comp.id}" phải trong khoảng (0, ${MAX_COMPONENT_AREA_SQM}] m² (nhận được: ${comp.areaSqm}).`
       );
     }
-    if (comp.soundReductionDb < 0) {
+    if (comp.soundReductionDb < 0 || comp.soundReductionDb > MAX_SOUND_REDUCTION_DB) {
       throw new RangeError(
-        `Chỉ số cản âm R của cấu kiện "${comp.label || comp.id}" không được âm (nhận được: ${comp.soundReductionDb} dB).`
+        `Chỉ số cản âm R của cấu kiện "${comp.label || comp.id}" phải trong khoảng [0, ${MAX_SOUND_REDUCTION_DB}] dB (nhận được: ${comp.soundReductionDb} dB).`
       );
     }
   }
@@ -234,9 +250,9 @@ export function simulateHome(home: HomeModel): TwinResult {
     throw new RangeError("Hồ sơ công trình (HomeModel) không hợp lệ.");
   }
   assertFiniteNumber(home.outdoorNoiseDb, "home.outdoorNoiseDb");
-  if (home.outdoorNoiseDb < 0) {
+  if (home.outdoorNoiseDb < 0 || home.outdoorNoiseDb > MAX_OUTDOOR_NOISE_DB) {
     throw new RangeError(
-      `Mức tiếng ồn ngoài nhà không được âm (nhận được: ${home.outdoorNoiseDb} dB).`
+      `Mức tiếng ồn ngoài nhà phải trong khoảng [0, ${MAX_OUTDOOR_NOISE_DB}] dB (nhận được: ${home.outdoorNoiseDb} dB).`
     );
   }
 

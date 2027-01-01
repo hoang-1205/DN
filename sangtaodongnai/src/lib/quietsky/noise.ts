@@ -30,6 +30,12 @@ export interface NoiseStatisticsOptions {
   exceedanceThresholdDb?: number;
   /** Nếu truyền vào, chỉ thống kê các mẫu thuộc đúng trạm này */
   stationId?: string;
+  /** Nếu truyền vào, chỉ thống kê các mẫu thuộc đúng ngày (YYYY-MM-DD, giờ Việt Nam) */
+  date?: string;
+  /** Nếu truyền vào, chỉ thống kê các mẫu từ ngày này trở đi (YYYY-MM-DD, giờ Việt Nam, bao gồm) */
+  startDate?: string;
+  /** Nếu truyền vào, chỉ thống kê các mẫu đến ngày này trở về trước (YYYY-MM-DD, giờ Việt Nam, bao gồm) */
+  endDate?: string;
   /** Nếu truyền vào, chỉ thống kê các mẫu thuộc đúng nguồn dữ liệu này */
   dataSource?: DataSource;
   /**
@@ -55,6 +61,7 @@ function pad2(value: number): string {
 export function getVietnamDateTimeParts(isoTimestamp: string): {
   date: string;
   hour: number;
+  minute: number;
   timestampMs: number;
 } | null {
   const timestampMs = Date.parse(isoTimestamp);
@@ -67,10 +74,12 @@ export function getVietnamDateTimeParts(isoTimestamp: string): {
   const month = vnDate.getUTCMonth() + 1;
   const day = vnDate.getUTCDate();
   const hour = vnDate.getUTCHours();
+  const minute = vnDate.getUTCMinutes();
 
   return {
     date: `${year}-${pad2(month)}-${pad2(day)}`,
     hour,
+    minute,
     timestampMs
   };
 }
@@ -200,6 +209,9 @@ function aggregateReadingsSinglePass(
   const threshold = options?.exceedanceThresholdDb ?? DEFAULT_EXCEEDANCE_THRESHOLD_DB;
   const filterStationId = options?.stationId;
   const filterDataSource = options?.dataSource;
+  const filterDate = options?.date;
+  const filterStartDate = options?.startDate;
+  const filterEndDate = options?.endDate;
 
   const seenKeys = new Set<string>();
   const dataSourceSet = new Set<DataSource>();
@@ -233,6 +245,20 @@ function aggregateReadingsSinglePass(
     }
 
     const dt = getVietnamDateTimeParts(reading.timestamp);
+    if (dt) {
+      if (filterDate && dt.date !== filterDate) {
+        continue;
+      }
+      if (filterStartDate && dt.date < filterStartDate) {
+        continue;
+      }
+      if (filterEndDate && dt.date > filterEndDate) {
+        continue;
+      }
+    } else if (filterDate || filterStartDate || filterEndDate) {
+      excludedCount += 1;
+      continue;
+    }
     // Dùng timestampMs đã chuẩn hóa khi hợp lệ để bắt trùng lặp cả khi khác định dạng múi giờ (+07:00 vs Z)
     const dedupKey = dt
       ? `${reading.stationId}__${dt.timestampMs}`

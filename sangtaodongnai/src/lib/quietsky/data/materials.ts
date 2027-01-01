@@ -74,6 +74,16 @@ export const ACOUSTIC_MATERIALS: readonly AcousticMaterial[] = [
     sourceNote: "Giá trị giả định minh họa cho nhà ở phổ biến tại Đồng Nai."
   },
   {
+    id: "roof_tile_ceiling",
+    name: "Mái ngói có trần",
+    componentType: "roof",
+    soundReductionDb: 35,
+    colorHex: "#9A3412",
+    description: "Mái ngói kết hợp trần phẳng, cản âm tốt hơn mái tôn thường nhưng thấp hơn mái bê tông.",
+    isAssumed: true,
+    sourceNote: "Giá trị giả định minh họa đồng bộ giữa lõi thuật toán và giao diện QuietSky 360."
+  },
+  {
     id: "roof_concrete_slab",
     name: "Mái bê tông cốt thép",
     componentType: "roof",

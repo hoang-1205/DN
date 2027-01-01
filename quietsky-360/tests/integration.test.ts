@@ -5,7 +5,9 @@ import {DS_TRAM} from '../data/tram';
 import {AREA_BY_STATION,DEMO_READINGS,stationRows,DEMO_END} from '../lib/demo-data';
 import {LICH_BAY} from '../lib/lich-bay';
 import {toStoredHome,fromStoredHome} from '../lib/model';
-import {PHAN_MAC_DINH} from '../data/vat-lieu';
+import {PHAN_MAC_DINH,PHUONG_AN,VAT_LIEU} from '../data/vat-lieu';
+import {ACOUSTIC_MATERIALS} from '@quietsky/data/materials';
+import {DEFAULT_UPGRADE_CATALOG} from '@quietsky/data/upgrades';
 import {laySoDo,tinhThongKe} from '../lib/thong-ke';
 import {calculateLAeq} from '@quietsky/noise';
 import {compareVerification,optimizeBudget} from '../lib/cach-am';
@@ -68,4 +70,24 @@ test('budget and verification reject bad inputs and preserve provenance',()=>{
   assert.throws(()=>compareVerification({ngoai:-1,trong:20},{ngoai:70,trong:40},10,'nhap-tay'));
   assert.equal(compareVerification({ngoai:70,trong:50},{ngoai:80,trong:50},10,'nhap-tay').nguon,'nhap-tay');
   assert.throws(()=>toStoredHome({...home,nguon:'thiet-bi'}));
+});
+test('simulated stations stay online per simulated clock and frontend/core catalogs stay synced',()=>{
+  const rows=stationRows();
+  assert.equal(rows.length,4);
+  // Không để 4 trạm mẫu đồng loạt offline khi ngày thực tế sang năm 2027
+  assert.ok(rows.some(r=>r.status==='online'));
+  assert.ok(rows.every(r=>r.status!=='offline'));
+
+  // Toàn bộ vật liệu và giải pháp frontend khớp với danh mục dùng chung trong core
+  for(const vl of VAT_LIEU){
+    assert.ok(ACOUSTIC_MATERIALS.some(m=>m.soundReductionDb===vl.r),`Thiếu vật liệu có R=${vl.r} trong core`);
+  }
+  const upgradeMap:Record<string,string>={gioang:'upg_gap_seal_basic','kinh-hop':'upg_window_double_glazed',vach:'upg_wall_acoustic_lining',tran:'upg_roof_acoustic_ceiling'};
+  for(const pa of PHUONG_AN){
+    const coreUpg=DEFAULT_UPGRADE_CATALOG.find(u=>u.id===upgradeMap[pa.id]);
+    assert.ok(coreUpg,`Thiếu giải pháp ${pa.id} trong core`);
+    assert.equal(pa.gia,coreUpg.unitCostVnd);
+    assert.equal(pa.rMoi,coreUpg.afterSoundReductionDb);
+    assert.equal(pa.theoM2,coreUpg.pricingMode==='per_sqm');
+  }
 });
