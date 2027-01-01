@@ -1,5 +1,15 @@
 @use "../styles" as *;
 
+@keyframes led-nhip {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes luong-chay {
+  0%, 100% { border-top-color: $mau-chinh; }
+  50% { border-top-color: $mau-nhan-dam; }
+}
+
 .may {
   padding: $k5 $k4;
   border-radius: $bo-vua;
@@ -7,29 +17,335 @@
 
   @include tablet { padding: $k5; }
 
-  p:last-child { margin: 0; }
-
   &__dau {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: $k1 $k4;
+    gap: $k2 $k4;
+    margin-bottom: $k3;
+
+    h2 { margin: 0; }
   }
 
   &__trang-thai {
     margin: 0;
     padding: $k1 $k3;
     border: $vien solid $mau-chu-phu;
-    border-radius: $bo-nho;
+    border-radius: $bo-tron;
     background: $mau-mat;
+    font-size: $co-nho;
+    font-weight: 800;
+
+    &--chay {
+      border-color: $on-thap;
+      color: $mau-chinh-dam;
+    }
+
+    &--tam-dung {
+      border-color: $mau-nhan-dam;
+      background: $mau-nhan-nhat;
+      color: $mau-canh-bao;
+    }
+
+    &--loi {
+      border-color: $mau-loi;
+      color: $mau-loi;
+    }
+  }
+
+  &__canh-bao {
+    margin: 0 0 $k4;
+    padding: $k2 $k3;
+    border-left: $vien-day solid $mau-nhan-dam;
+    border-radius: $bo-nho;
+    background: $mau-canh-bao-nhat;
+    color: $mau-canh-bao;
+    font-size: $co-nho;
     font-weight: 700;
   }
+
+  &__than {
+    display: grid;
+    gap: $k4;
+    margin-bottom: $k4;
+
+    @include desktop {
+      grid-template-columns: minmax(0, 19rem) minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+
+  &__hinh {
+    @include khung;
+    display: flex;
+    flex-direction: column;
+    gap: $k2;
+  }
+
+  &__svg-thiet-bi {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  &__vo {
+    fill: $mau-chinh-nhat;
+    stroke: $mau-chinh;
+    stroke-width: 2.5;
+  }
+
+  &__ruot {
+    fill: $mau-mat;
+    stroke: $mau-vien;
+    stroke-width: 1.5;
+  }
+
+  &__ma-svg {
+    fill: $mau-chinh-dam;
+    font-size: $hinh-chu;
+    font-weight: 800;
+  }
+
+  &__chu-nho-svg {
+    fill: $mau-chu-phu;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__led {
+    stroke: $mau-mat;
+    stroke-width: 2;
+
+    &--xanh {
+      fill: $on-thap;
+      animation: led-nhip 1.8s ease-in-out infinite;
+    }
+
+    &--vang { fill: $on-trung-binh; }
+    &--do { fill: $mau-loi; }
+  }
+
+  &__khoi {
+    fill: $mau-chinh-nhat;
+    stroke: $mau-vien;
+    stroke-width: 1.5;
+  }
+
+  &__mic {
+    fill: none;
+    stroke: $mau-chinh-dam;
+    stroke-width: 2.2;
+  }
+
+  &__net {
+    stroke: $mau-chinh-dam;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &__chip {
+    fill: $mau-chinh;
+  }
+
+  &__chan {
+    stroke: $mau-mat;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  &__day {
+    stroke: $mau-chinh;
+    stroke-width: 2;
+    stroke-dasharray: 3 3;
+  }
+
+  &__wifi {
+    fill: none;
+    stroke: $mau-chinh;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+
+    &--tat {
+      fill: none;
+      stroke: $mau-vien;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+    }
+  }
+
+  &__wifi-cham {
+    fill: $mau-chinh;
+
+    &--tat { fill: $mau-vien; }
+  }
+
+  &__chu-khoi {
+    fill: $mau-chu;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  &__may-bay {
+    fill: $on-cao;
+  }
+
+  &__ghi-chu-bay {
+    margin: 0;
+    padding: $k2;
+    border-radius: $bo-nho;
+    background: $mau-nhan-nhat;
+    color: $mau-canh-bao;
+    font-size: $co-nho;
+    font-weight: 700;
+  }
+
+  &__thong-so {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $k2;
+    margin: 0;
+
+    @include tablet {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include desktop {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    div {
+      padding: $k3;
+      border: $vien solid $mau-vien;
+      border-radius: $bo-nho;
+      background: $mau-mat;
+    }
+
+    dt {
+      color: $mau-chu-phu;
+      font-size: $co-nho;
+      font-weight: 700;
+    }
+
+    dd {
+      margin: $k1 0 0;
+      color: $mau-chu;
+      font-weight: 800;
+      word-break: break-word;
+    }
+  }
+
+  &__gia-tri {
+    &--thap { color: $on-thap; }
+    &--trung-binh { color: $on-trung-binh; }
+    &--cao { color: $on-cao; }
+    &--rat-cao { color: $on-rat-cao; }
+  }
+
+  &__mo {
+    opacity: 0.55;
+    transition: opacity 0.25s ease;
+  }
+
+  &__bieu-do {
+    @include khung;
+    margin: 0 0 $k4;
+  }
+
+  &__bieu-dau {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: $k2;
+    margin-bottom: $k2;
+  }
+
+  &__bieu-ten {
+    font-weight: 800;
+    color: $mau-chu;
+  }
+
+  &__chi-tiet {
+    margin: 0;
+    color: $mau-chinh-dam;
+    font-size: $co-nho;
+  }
+
+  &__khung-svg {
+    width: 100%;
+    overflow: hidden;
+  }
+
+  &__svg-bieu-do {
+    display: block;
+    width: 100%;
+  }
+
+  &__luoi {
+    stroke: $mau-vien;
+    stroke-width: 1;
+  }
+
+  &__nguong {
+    stroke: $on-cao;
+    stroke-width: 2;
+    stroke-dasharray: 6 4;
+  }
+
+  &__chu-truc {
+    fill: $mau-chu-phu;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__chu-nguong {
+    fill: $on-cao;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  &__duong {
+    fill: none;
+    stroke: $mau-chinh;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: all 0.3s ease;
+  }
+
+  &__diem {
+    stroke: $mau-mat;
+    stroke-width: 2;
+    cursor: pointer;
+    transition: r 0.2s ease, cx 0.3s ease, cy 0.3s ease;
+
+    &--thap { fill: $on-thap; }
+    &--trung-binh { fill: $on-trung-binh; }
+    &--cao { fill: $on-cao; }
+    &--rat-cao { fill: $on-rat-cao; }
+  }
+
+  &__chu-thich {
+    margin: $k2 0 0;
+    color: $mau-chu-phu;
+    font-size: $co-nho;
+  }
+
+  &__dieu-khien {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $k2;
+    margin-bottom: $k4;
+  }
+
+  &__nut-chinh { @include nut; }
+  &__nut { @include nut-phu; }
 
   &__buoc {
     display: grid;
     gap: $k4;
-    margin: $k4 0;
+    margin: $k4 0 $k3;
     padding: 0;
     list-style: none;
     counter-reset: buoc;
@@ -40,7 +356,26 @@
     li { padding-top: $k3; border-top: $vien-day solid $mau-chinh; counter-increment: buoc; }
     strong { display: block; font-size: $co-vua; font-weight: 800; }
     strong::before { content: counter(buoc) ". "; }
+
+    &--chay li {
+      animation: luong-chay 2.4s ease-in-out infinite;
+    }
+
+    &--chay li:nth-child(2) { animation-delay: 0.4s; }
+    &--chay li:nth-child(3) { animation-delay: 0.8s; }
+    &--chay li:nth-child(4) { animation-delay: 1.2s; }
   }
 
-  &__nut { @include nut-phu; }
+  &__luu-y {
+    margin: 0;
+    color: $mau-chu-phu;
+    font-size: $co-nho;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .may__led--xanh,
+  .may__buoc--chay li {
+    animation: none;
+  }
 }

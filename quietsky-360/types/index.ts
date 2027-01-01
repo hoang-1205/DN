@@ -156,3 +156,41 @@ export interface WeatherRow {temperatureC:number;precipitationMm:number;windKmh:
 export interface GioTheoMucOn {gio:number;laeq:number;soChuyen:number}
 export interface BanDoProps {gio:number;chon:string;doi:(id:string)=>void;ngay?:string}
 export type DanhMucGiaiPhap='chuan'|'mo-rong';
+
+export type TrangThaiQuietBox = "dang-chay" | "tam-dung" | "mat-ket-noi";
+
+export interface ThongTinThietBiQuietBox {
+  maThietBi: string;
+  tramId: string;
+  tenTram: string;
+  viTri: string;
+  viDo: number;
+  kinhDo: number;
+  seed: number;
+  rssiNen: number;
+}
+
+export interface MauQuietBox {
+  buoc: number;
+  thoiDiemMs: number;
+  nhanThoiGian: string;
+  db: number;
+  rssiDbm: number;
+  mayBayQua: boolean;
+}
+
+export interface TrangThaiMoPhongQuietBox {
+  tramId: string;
+  trangThai: TrangThaiQuietBox;
+  buoc: number;
+  seedState: number;
+  dongHoMs: number;
+  capNhatCuoiMs: number;
+  mucHienTai: number;
+  rssiDbm: number;
+  mayBayConBuoc: number;
+  mayBayTongBuoc: number;
+  mau: MauQuietBox[];
+  lmaxTheoDoi: number | null;
+  mucNenDb: number;
+}

@@ -134,7 +134,7 @@ export default function TrangTheoDoi() {
           </fieldset>
         </div>
         {noiDung()}
-        <QuietBox ten={tram.ten} mat={matKetNoi(tramId)} doi={() => (matKetNoi(tramId) ? noiLai(tramId) : thuNgat(tramId))} />
+        <QuietBox key={tramId} tramId={tramId} ten={tram.ten} ngay={ngay} mat={matKetNoi(tramId)} doi={() => (matKetNoi(tramId) ? noiLai(tramId) : thuNgat(tramId))} />
       </div>
     </>
   );
